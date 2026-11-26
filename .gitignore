@@ -1,10 +1,15 @@
-# secrets
+# secrets: .env and any variant of it (.env.local, .env.production ...). The template
+# .env.example has placeholders only and is the one file that is committed.
 .env
+.env.*
+!.env.example
 
 # python
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
 
 # generated data (keep the folders, ignore the contents)
 data/raw/*
@@ -30,8 +35,14 @@ web/dist/
 # reference PDFs: maps used by hand, too big for git (LINKS.md is committed)
 data/reference/*.pdf
 
-# os
+# os and editors
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
 
 # place-name gazetteers built from OpenStreetMap (ODbL). Rebuildable in one request by
 # scripts/build_gazetteer.py, so the data itself is not committed (see D-073).

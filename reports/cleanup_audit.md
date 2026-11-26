@@ -48,3 +48,27 @@ evaluation questions are unverified and publish no retrieval numbers, but commit
 ## Findings by task
 
 (Later tasks append below.)
+### Task 2: secrets and tracked files
+
+**Result: no real key anywhere in the working tree or in git history.**
+
+- Patterns scanned: `gsk_` + 20 or more characters, `sk-ant-`, `AIza`, `ghp_`,
+  `github_pat_`, `AKIA`, Azure `AccountKey=`, SAS `sig=`, PEM private-key headers.
+  Scanned the working tree (excluding `.venv`, `node_modules`, caches, `data/index`) and
+  the tree of **all 101 commits** with `git grep`, plus `git log -G` over every patch.
+  The pattern was self-tested against synthetic keys first, so a miss is not a broken
+  regex. **0 matches.**
+- `.env` was never committed. The only `.env*` file ever in history is `.env.example`,
+  which holds placeholders.
+- The real key lives only in the gitignored local `.env`.
+- The 10 largest blobs in history: four versions of `uv.lock` (about 0.7 MB each) and six
+  versions of `DECISIONS.md` (0.3 MB each). Nothing binary, nothing sensitive; `.git` is
+  11 MB.
+- Nothing tracked that should not be: no `data/raw`, `data/processed`, `data/index`,
+  `data/logs`, `.venv`, `node_modules`, `web/dist`, `__pycache__`, editor or temp files.
+  Nothing needed `git rm --cached`.
+- `.gitignore` hardened with explicit entries (nothing changes for already-ignored files):
+  `.pytest_cache/`, `.ruff_cache/`, `.env.*` (with `!.env.example`), editor folders and
+  swap files.
+
+(Later tasks append below.)

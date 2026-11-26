@@ -1,14 +1,14 @@
 """Compare plain hybrid search against location-aware search at the test points.
 
 Reads  data/test_points.json, the indexes in data/index/, the layers in data/layers/dda/
-Writes reports/<--out>.md, default reports/day3_location_compare.md
+Writes reports/<--out>.md, default reports/archive/day3_location_compare.md
 
 Five comparisons, each the same question asked at different points, so the only thing
 that changes between the two columns is where the user is standing.
 
 The file is for reading by hand. Nothing here judges a result.
 
-Safe to re-run. Run with: uv run python scripts/day3_location_compare.py
+Safe to re-run. Run with: uv run python scripts/analysis/day3_location_compare.py
 """
 
 import argparse
@@ -341,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
     lines = [
         "# Plain hybrid against location-aware search",
         "",
-        f"Generated {date.today().isoformat()} by `scripts/day3_location_compare.py`.",
+        f"Generated {date.today().isoformat()} by `scripts/analysis/day3_location_compare.py`.",
         "",
         f"Top {K} either way, {len(index)} chunks indexed. The question is identical in both "
         "columns; the only difference is that the right-hand one knows where the user is "

@@ -572,10 +572,11 @@ app/            the Python package: config, llm, extract, cleaning, chunking, ta
                 indexing, retrieval, rerank, location, spatial, geocode, answer, agent,
                 api, audit, dev_eval
 scripts/        numbered pipeline scripts (00_ .. 09_), run in order, plus search.py,
-                show_chunk.py, serve.py, audit_chunks.py, tune_abstention.py,
-                build_gazetteer.py, check_geocoding.py, summarize_logs.py,
-                diagnose_fuel_station.py, live_run.py, and the three Windows
-                helpers rebuild_all.ps1 / dev.ps1 / check.ps1
+                show_chunk.py, serve.py, tune_abstention.py, build_gazetteer.py,
+                summarize_logs.py, live_run.py, and the three Windows helpers
+                rebuild_all.ps1 / dev.ps1 / check.ps1
+scripts/analysis/  one-off analysis and diagnosis scripts (chunk audit, geocoding
+                check, retrieval comparisons, citation-failure classifier)
 data/
   sources.csv       every document, with URL, date and authority rank
   raw/              source PDFs                                   (not committed)

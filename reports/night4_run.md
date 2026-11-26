@@ -263,7 +263,7 @@ rewritten for six topics; gazetteer state), `DECISIONS.md` (D-080, D-081),
 `pyproject.toml` (ruff dependency and config), `uv.lock`,
 `.github/workflows/ci.yml` (lint step), `tests/test_geocode.py` (+4 tests),
 `app/agent.py`, `eval/run_eval.py`, `scripts/07_test_points.py`,
-`scripts/day3_location_compare.py` and six test files (ruff's safe fixes).
+`scripts/analysis/day3_location_compare.py` and six test files (ruff's safe fixes).
 
 **Built, not committed** — `data/gazetteer/metro_stations.json`, 278 stations
 (gitignored: ODbL data, one request rebuilds it).
@@ -300,7 +300,7 @@ Expect ~278. A count in the low tens or the thousands means the query matched th
 thing. Then, optionally, the live check — now mostly answered from the gazetteer with no
 network:
 ```powershell
-uv run python scripts\check_geocoding.py --budget 2
+uv run python scripts\analysis\check_geocoding.py --budget 2
 ```
 
 **3. Review the chunk audit and the tag samples. (20 min)** Still the part only you can
@@ -308,7 +308,7 @@ judge, and it is item 1 of "not checked by a human" in `docs/PROJECT_STATUS.md`.
 ```powershell
 code reports\chunk_audit_after.md      # the before/after table, then the examples
 code data\processed\tag_report.md      # ridge 37 mentions, lda 15 primary - right?
-code reports\location_compare_v3.md    # comparison E is the new one
+code reports\archive\location_compare_v3.md    # comparison E is the new one
 ```
 Specifically: do the `ridge` mentions look like the Ridge, and is leaving it unable to
 exclude the right call (D-069)?

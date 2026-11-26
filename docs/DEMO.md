@@ -176,7 +176,7 @@ the fix was four lines. Use it if you are asked "how do you debug retrieval".
 **What the viewer should notice:** **20 chunks excluded.** Point at that number. Without
 the location step, a question phrased this generally at this point returns TOD and HDC
 material — the wrong policy entirely — which is recorded in
-`reports/location_compare_v3.md`, comparison E. With it, the LDA's own norms clause is
+`reports/archive/location_compare_v3.md`, comparison E. With it, the LDA's own norms clause is
 rank 1 and its FAQ on exactly ground coverage is rank 2.
 
 **"Can I build a house here?"** works here too, same rank-1 clause, if you prefer a

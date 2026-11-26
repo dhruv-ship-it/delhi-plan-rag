@@ -109,7 +109,7 @@ def four_list_fusion(on: bool):
     `app.location.FUSES_FOUR_LISTS` is a module constant rather than a setting, for the
     reason D-086 gave about `EXPANDS_QUERY`: it is a statement about the corpus, not a
     knob. Emptying it for the length of one call is therefore how the previous behaviour
-    is scored, exactly as `scripts/day3_location_compare.py` widens `EXPANDS_QUERY` to
+    is scored, exactly as `scripts/analysis/day3_location_compare.py` widens `EXPANDS_QUERY` to
     reproduce the behaviour before D-086.
     """
     import app.location as location_module

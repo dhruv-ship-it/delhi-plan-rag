@@ -5,14 +5,14 @@
     uv run python scripts/live_run.py --restart    # throw away a partial run and start again
 
     # the v2 run: the same 21 DEMO and agent cases, after D-086 to D-090
-    uv run python scripts/live_run.py --state reports/live_run_state_v2.json \
-        --out reports/live_answers_v2.md --label "Second real-model run (v2)" \
-        --groups ab --compare reports/live_run_state.json
+    uv run python scripts/live_run.py --state reports/archive/live_run_state_v2.json \
+        --out reports/archive/live_answers_v2.md --label "Second real-model run (v2)" \
+        --groups ab --compare reports/archive/live_run_state.json
 
     # the v3 run: the same 21 cases plus 2 probes, after D-092 to D-096
     uv run python scripts/live_run.py --state reports/live_run_state_v3.json \
         --out reports/live_answers_v3.md --label "Third real-model run (v3)" \
-        --groups abd --compare reports/live_run_state.json,reports/live_run_state_v2.json
+        --groups abd --compare reports/archive/live_run_state.json,reports/archive/live_run_state_v2.json
 
 Until now every answer this project has produced came from `FakeLLM` and a scripted
 reply (D-040). This script produces the first real ones, and its only job is to
@@ -20,7 +20,7 @@ reply (D-040). This script produces the first real ones, and its only job is to
 nothing in it reacts to what the model says.
 
 **It is resumable, because a free tier runs out.** Every case is written to
-`reports/live_run_state.json` as soon as it finishes and the report is rewritten from
+`reports/archive/live_run_state.json` as soon as it finishes and the report is rewritten from
 that file, so a run that stops halfway leaves a readable report and
 `--resume` picks up at the next case — the next day, after the daily token limit
 resets, if that is what it takes.
@@ -81,8 +81,8 @@ from app.retrieval import get_index  # noqa: E402
 
 #: Set from the command line in `main`. The defaults are v1's, so a bare invocation
 #: still means what it meant on 20 October.
-STATE_PATH = Path("reports/live_run_state.json")
-REPORT_PATH = Path("reports/live_answers_v1.md")
+STATE_PATH = Path("reports/archive/live_run_state.json")
+REPORT_PATH = Path("reports/archive/live_answers_v1.md")
 REPORT_LABEL = "First real-model run (v1)"
 #: Earlier state files to compare against, oldest first. Empty for a standalone run.
 COMPARE_PATHS: list[Path] = []

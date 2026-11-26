@@ -1,6 +1,6 @@
 # Plain hybrid against location-aware search
 
-Generated 2026-10-20 by `scripts/day3_location_compare.py`.
+Generated 2026-10-20 by `scripts/analysis/day3_location_compare.py`.
 
 Top 5 either way, 700 chunks indexed. The question is identical in both columns; the only difference is that the right-hand one knows where the user is standing.
 

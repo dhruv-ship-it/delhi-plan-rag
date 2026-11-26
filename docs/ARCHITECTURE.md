@@ -28,7 +28,7 @@ flowchart TB
     CHUNK --> SPLIT["merge_small_sections()<br/>fold_heading_only_sections()<br/>split_section()"]
     SPLIT --> CHUNKS["data/processed/chunks.jsonl<br/>653 chunks"]
 
-    CHUNKS --> AUDIT["scripts/audit_chunks.py<br/>app/audit.py, 8 checks"]
+    CHUNKS --> AUDIT["scripts/analysis/audit_chunks.py<br/>app/audit.py, 8 checks"]
     AUDIT --> REP["reports/chunk_audit_*.md"]
 
     CHUNKS --> TAGS["scripts/04_tag_zones.py<br/>tagging.primary_zone()<br/>tagging.mentions_of()"]
@@ -41,7 +41,7 @@ flowchart TB
     SPARSE --> PKL[("data/index/bm25.pkl<br/>11,126 tokens")]
 ```
 
-**The audit** (`app/audit.py`, run by `scripts/audit_chunks.py`) is not part of the
+**The audit** (`app/audit.py`, run by `scripts/analysis/audit_chunks.py`) is not part of the
 pipeline — nothing downstream reads it — and it is the reason the chunks are worth
 trusting. Eight mechanical checks over `chunks.jsonl`, each naming up to five examples:
 chunks that start or end mid-sentence, broken markdown tables, leftover running headers

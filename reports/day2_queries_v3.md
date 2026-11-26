@@ -1,6 +1,6 @@
 # The eight test queries, every retrieval mode
 
-Generated 2026-10-18 by `scripts/day2_queries.py`.
+Generated 2026-10-18 by `scripts/analysis/day2_queries.py`.
 
 Eight queries, 4 modes each, top 5. 700 chunks indexed.
 

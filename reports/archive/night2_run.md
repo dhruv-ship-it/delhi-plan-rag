@@ -47,7 +47,7 @@ only an explicit topic name counts:
 
 Primary-zone chunks went from 24 to 88 (tod 10→29, hdc 9→36, land_pooling 5→23). The
 index was rebuilt and the Stage 6 comparison re-run as
-**`reports/day3_location_compare_v2.md`**, which opens with a before-and-after note.
+**`reports/archive/day3_location_compare_v2.md`**, which opens with a before-and-after note.
 
 **The P_PLAIN case is fixed.** That was the visible failure last night: at an ordinary
 plot in planning zone G, in none of the four policy zones, the top answer to "how much
@@ -290,7 +290,7 @@ every run**, so a change shows up rather than hiding.
 
 **New scripts** — `scripts/serve.py`, `scripts/show_chunk.py`,
 `scripts/08_eval_points.py`, `scripts/09_draft_questions.py`.
-**Changed** — `scripts/04_tag_zones.py`, `scripts/day3_location_compare.py` (`--out`).
+**Changed** — `scripts/04_tag_zones.py`, `scripts/analysis/day3_location_compare.py` (`--out`).
 
 **New evaluation** — `eval/metrics.py`, `eval/run_eval.py`, `eval/README.md`,
 `eval/points.json`, `eval/questions_draft.jsonl`, `eval/results/DRYRUN_*.md` and `.json`.
@@ -304,7 +304,7 @@ every run**, so a change shows up rather than hiding.
 **Changed** — `tests/test_tagging.py` (18, up from 13).
 
 **New documentation** — `docs/ARCHITECTURE.md`, `docs/DATA.md`, `docs/LEARNING_NOTES.md`,
-`reports/night2_run.md`, `reports/day3_location_compare_v2.md`.
+`reports/archive/night2_run.md`, `reports/archive/day3_location_compare_v2.md`.
 **Rewritten** — `README.md`. **Changed** — `CLAUDE.md`, `DECISIONS.md` (D-037 to D-062),
 `.gitignore` (`data/logs/`).
 
@@ -393,7 +393,7 @@ per category, so a small verified set is honest.
 **6. Worth a look if you have time.**
 
 ```powershell
-code reports\day3_location_compare_v2.md    # the P_PLAIN before/after note at the top
+code reports\archive\day3_location_compare_v2.md    # the P_PLAIN before/after note at the top
 code eval\results\DRYRUN_20261015_014558.md # the harness working; the numbers are not results
 code docs\LEARNING_NOTES.md                 # the interview answers
 ```

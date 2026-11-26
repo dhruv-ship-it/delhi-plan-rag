@@ -6,7 +6,7 @@ script compares them: chapter headings, how much sentence text overlaps, and whi
 file has the cleaner page text.
 
 Reads data/processed/pages.jsonl only. Writes nothing. Safe to re-run.
-Run with: uv run python scripts/compare_plan_versions.py
+Run with: uv run python scripts/analysis/compare_plan_versions.py
 """
 
 import random

@@ -171,7 +171,7 @@ relevant answer, so it acts only on `zone_primary` (a claim about where a rule a
 and never on a mere mention, and a chunk with no primary zone is never dropped, which
 keeps the general norms always in play. Boosting is the weak step and reads mentions too.
 
-The effect is visible in `reports/day3_location_compare_v2.md`: at a point in the High
+The effect is visible in `reports/archive/day3_location_compare_v2.md`: at a point in the High
 Density Corridor, plain hybrid's top two results are TOD ground-coverage rules — the
 wrong policy — and location-aware search returns the HDC norms first and second.
 

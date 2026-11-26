@@ -39,7 +39,7 @@ Nominatim).
 | --- | --- | --- | --- | --- |
 | `data/processed/*` (pages, chunks) | `scripts/02_extract.py`, `build_chapter_map.py`, `scripts/03_chunk.py`, `scripts/04_tag_zones.py` | `data/raw/*.pdf` — **itself gitignored, 109 MB, not in any clone** | no (once the PDFs exist) | a few seconds to a couple of minutes |
 | `data/index/chroma/`, `data/index/bm25.pkl`, `data/index/models/` | `scripts/05_build_index.py` | embeds `chunks.jsonl`; the embedding model downloads from Hugging Face (`huggingface_hub`, confirmed in `fastembed`'s own import) | yes, to download the model on a clean machine; no thereafter | ~3 minutes, per `docs/DEPLOY.md` — "about 3 minutes, downloads the model" |
-| `data/layers/dda/*.geojson` | `scripts/06_fetch_layers.py` | DDA's ArcGIS FeatureServer, `gis.dda.org.in`, one request a second, eight layers | yes, every run (no cache) | ~25 seconds, measured (`reports/overnight_run.md`) |
+| `data/layers/dda/*.geojson` | `scripts/06_fetch_layers.py` | DDA's ArcGIS FeatureServer, `gis.dda.org.in`, one request a second, eight layers | yes, every run (no cache) | ~25 seconds, measured (`reports/archive/overnight_run.md`) |
 | `data/gazetteer/metro_stations.json` | `scripts/build_gazetteer.py` | OpenStreetMap via the Overpass API, `overpass-api.de`, one request | yes | ~48 seconds, measured (`reports/night4_run.md`) — optional; app works without it |
 
 **The raw PDFs are the real blocker.** `data/raw/` is gitignored (109 MB, CLAUDE.md rule

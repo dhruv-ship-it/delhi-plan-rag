@@ -1,6 +1,6 @@
 # Day 2 test queries
 
-Generated 2026-10-15 by `scripts/day2_queries.py`.
+Generated 2026-10-15 by `scripts/analysis/day2_queries.py`.
 
 Eight queries, three modes each, top 5. 702 chunks indexed.
 

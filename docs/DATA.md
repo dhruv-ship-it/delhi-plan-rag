@@ -28,7 +28,7 @@ the law; 2 a court order; 3 an FAQ or report that paraphrases.
 
 | doc_id | Why not |
 | --- | --- |
-| `MPD47_PUBLICATION_EN` | The same plan text as the gazette. `scripts/compare_plan_versions.py` found 98% of sampled sentences word for word in the gazette, 100% ignoring punctuation, and every chapter heading matching. Indexing both would double-count every clause. The gazette also carries 152 extra pages of service plans and loses no pages to images, where the publication loses 31 (D-012). |
+| `MPD47_PUBLICATION_EN` | The same plan text as the gazette. `scripts/analysis/compare_plan_versions.py` found 98% of sampled sentences word for word in the gazette, 100% ignoring punctuation, and every chapter heading matching. Indexing both would double-count every clause. The gazette also carries 152 extra pages of service plans and loses no pages to images, where the publication loses 31 (D-012). |
 | 6 × `MPD47_*_EXPLAINER` | Two-page image pamphlets with no text layer. The `likely_scanned` check found all six to be fully scanned (D-008). OCR is a separate decision that has not been taken. |
 | `NGT_YAMUNA_20250206` | The source URL returns 404. Listed with `include=no` so the gap is visible rather than forgotten. |
 | `NGT_OA572_GNCTD_REPORT` | **Removed from the index on 21 October 2026** (D-105). Its PDF text layer is low-quality OCR: both of the chunks that landed in Phase B's 20-chunk sample were unreadable, and in the v3 live run it filled 2 to 4 of the 6 retrieval slots in every case at the Zone O point. 47 chunks and 8,752 words left the corpus with it. |
@@ -223,7 +223,7 @@ reason it was rejected for Zone O. So `ridge` boosts and expands but can never e
 The visible cost is recorded honestly: at P_RIDGE, location-aware search returns 10.1's
 definition of a Regional Park at rank 1, and what it does *not* return is a clause saying
 you may not build there — because the plan does not phrase it that way. A question at
-P_RIDGE is probably a should-abstain question (`reports/location_compare_v3.md`).
+P_RIDGE is probably a should-abstain question (`reports/archive/location_compare_v3.md`).
 
 ### The mapping, `data/zone_sections.json`
 

@@ -2,7 +2,7 @@
 
 > **This is a recording, built from existing reports and state files, not a new
 > measurement.** No LLM call was made to produce it. Every number below comes from
-> `reports/live_answers_v1.md`, `reports/live_answers_v2.md`, `reports/live_answers_v3.md`
+> `reports/archive/live_answers_v1.md`, `reports/archive/live_answers_v2.md`, `reports/live_answers_v3.md`
 > or `reports/live_run_state_v3.json`, read as they stood on 20 October 2026. Where a
 > number is not stated in one of those files, this report says "not recorded" rather than
 > estimating it.

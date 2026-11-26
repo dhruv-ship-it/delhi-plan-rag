@@ -1,7 +1,7 @@
 """Check `locate_place` against the live Nominatim service, within a request budget.
 
-    uv run python scripts/check_geocoding.py
-    uv run python scripts/check_geocoding.py --budget 4
+    uv run python scripts/analysis/check_geocoding.py
+    uv run python scripts/analysis/check_geocoding.py --budget 4
 
 Prints one row per query: whether the place was found, which of the four steps found it,
 and the coordinates. Results are cached, so a second run of the same queries costs
@@ -19,7 +19,7 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import app.geocode as geocode  # noqa: E402
 from app.config import settings  # noqa: E402

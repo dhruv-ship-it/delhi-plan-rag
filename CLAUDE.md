@@ -51,11 +51,13 @@ The developer is learning AI engineering. Architecture decisions are made by the
               indexing, retrieval, rerank, location, spatial, geocode, answer, agent,
               api, audit, dev_eval, data_bootstrap
 - scripts/    numbered pipeline scripts, run in order (00_ .. 09_), plus build_chapter_map,
-              build_gazetteer, search, show_chunk, show_page, serve, audit_chunks,
-              tune_abstention, check_geocoding, summarize_logs, remap_eval_ids,
-              diagnose_fuel_station, live_run, make_data_bundle,
-              compare_plan_versions, day2_queries, day3_location_compare,
+              build_gazetteer, search, show_chunk, show_page, serve, tune_abstention,
+              summarize_logs, remap_eval_ids, live_run, make_data_bundle,
               and the Windows helpers rebuild_all.ps1, dev.ps1, check.ps1
+- scripts/analysis/  one-off analysis and diagnosis scripts that are not part of the
+              pipeline, the app or the eval: audit_chunks, check_geocoding,
+              classify_citation_failures, compare_plan_versions, day2_queries,
+              day3_location_compare, diagnose_fuel_station
 - data/sources.csv   every document: id, title, type, issuer, date, url, download date, authority rank
 - data/chapter_map.json, data/zone_sections.json, data/test_points.json  (committed)
 - data/raw/          source PDFs, named <doc_id>.pdf (not committed)
@@ -71,7 +73,8 @@ The developer is learning AI engineering. Architecture decisions are made by the
               verified set, committed, written only by the Verify screen), metrics.py,
               run_eval.py, remap_log.json, results/, README.md
 - reports/    run reports written for a human to read (committed); README.md says which
-              are current and which are superseded
+              are current and which are superseded; reports/archive/ holds the superseded
+              ones, kept for the record
 - docs/       ARCHITECTURE.md, DATA.md, LEARNING_NOTES.md, DEPLOY.md, DEMO.md,
               PROJECT_STATUS.md (committed)
 - web/        React + Vite frontend; src/components/ holds the UI pieces

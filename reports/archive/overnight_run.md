@@ -99,11 +99,11 @@ the same text with **11,126 distinct tokens**. Sizes on disk: Chroma 12.1 MB, bm
 
 ### Stage 4 — retrieval and the eight queries
 
-`uv run python scripts/day2_queries.py` — **2.5 seconds**.
+`uv run python scripts/analysis/day2_queries.py` — **2.5 seconds**.
 
 Dense and keyword each return 30, fused with reciprocal rank fusion at k = 60. All eight
 queries ran in all three modes at k = 5; the output is in
-**`reports/day2_queries.md`** for you to judge. One worth looking at: "Can a fuel
+**`reports/archive/day2_queries.md`** for you to judge. One worth looking at: "Can a fuel
 station be built in Zone O?" puts 11.1.1(d) at hybrid rank 1, which is the clause that
 answers it.
 
@@ -133,12 +133,12 @@ geometries were repaired with `make_valid` before anything was measured.
 
 ### Stage 6 — location-aware retrieval
 
-`uv run python scripts/day3_location_compare.py` — **2.4 seconds**.
+`uv run python scripts/analysis/day3_location_compare.py` — **2.4 seconds**.
 
 Three steps, in this order: exclude chunks whose own policy is a zone the point is not
 in, append the point's zone words to the query, then multiply the fused score of
 matching chunks by 1.5. All four comparisons ran at seven points; the output is in
-**`reports/day3_location_compare.md`**.
+**`reports/archive/day3_location_compare.md`**.
 
 ### Stage 7 — tests
 
@@ -346,7 +346,7 @@ rather than in the water.
 
 **New scripts** — `scripts/03_chunk.py`, `scripts/04_tag_zones.py`,
 `scripts/05_build_index.py`, `scripts/06_fetch_layers.py`, `scripts/07_test_points.py`,
-`scripts/search.py`, `scripts/day2_queries.py`, `scripts/day3_location_compare.py`.
+`scripts/search.py`, `scripts/analysis/day2_queries.py`, `scripts/analysis/day3_location_compare.py`.
 
 **New tests** — `tests/test_cleaning.py`, `tests/test_chunking.py`,
 `tests/test_tagging.py`, `tests/test_retrieval.py`, `tests/test_spatial.py`.
@@ -365,8 +365,8 @@ and `uv.lock` (seven dependencies).
 `data/index/bm25.pkl`, `data/index/models/`, `data/layers/dda/*.geojson`,
 `data/layers/dda/preview.html`.
 
-**New committed reports** — `reports/day2_queries.md`,
-`reports/day3_location_compare.md`, `reports/overnight_run.md`.
+**New committed reports** — `reports/archive/day2_queries.md`,
+`reports/archive/day3_location_compare.md`, `reports/archive/overnight_run.md`.
 
 **Commits** (one per stage, plus two that only corrected this report; none pushed):
 
@@ -400,11 +400,11 @@ code data/processed/chunk_sample.md
 code data/processed/tag_sample.md
 
 # 3. The eight test queries, three modes each. Mark which ones answer the question.
-code reports/day2_queries.md
+code reports/archive/day2_queries.md
 
 # 4. Plain hybrid against location-aware search at the test points.
 #    Look at A at P_HDC and B at P_ZONEO first; they show the biggest change.
-code reports/day3_location_compare.md
+code reports/archive/day3_location_compare.md
 ```
 
 Two more worth a glance:
@@ -434,8 +434,8 @@ uv run python scripts/04_tag_zones.py          # ~1s
 uv run python scripts/05_build_index.py        # ~140s, the model is already cached
 uv run python scripts/06_fetch_layers.py       # ~25s, needs the network
 uv run python scripts/07_test_points.py        # ~1s
-uv run python scripts/day2_queries.py          # ~3s
-uv run python scripts/day3_location_compare.py # ~3s
+uv run python scripts/analysis/day2_queries.py          # ~3s
+uv run python scripts/analysis/day3_location_compare.py # ~3s
 ```
 
 Ad-hoc searching:

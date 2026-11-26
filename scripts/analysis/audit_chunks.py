@@ -1,8 +1,8 @@
 """Audit data/processed/chunks.jsonl for extraction and chunking damage.
 
-    uv run python scripts/audit_chunks.py
-    uv run python scripts/audit_chunks.py --out reports/chunk_audit_after.md
-    uv run python scripts/audit_chunks.py --compare reports/chunk_audit_before.md
+    uv run python scripts/analysis/audit_chunks.py
+    uv run python scripts/analysis/audit_chunks.py --out reports/chunk_audit_after.md
+    uv run python scripts/analysis/audit_chunks.py --compare reports/chunk_audit_before.md
 
 Writes a Markdown report with a count and up to five examples per check, and prints the
 counts. With `--compare` it reads the counts out of an earlier report and adds a
@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.audit import CHECKS, EXAMPLES, audit_chunks, counts  # noqa: E402
 from app.config import settings  # noqa: E402

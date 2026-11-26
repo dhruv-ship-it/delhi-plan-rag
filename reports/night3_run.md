@@ -36,7 +36,7 @@ server (D-065). `.env.example` documents every setting.
 
 ### Stage 2 — the chunk audit, and five real defects
 
-`scripts/audit_chunks.py` + `app/audit.py`: eight mechanical checks, five examples each.
+`scripts/analysis/audit_chunks.py` + `app/audit.py`: eight mechanical checks, five examples each.
 
 | check | before | after |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ chunks carry a tag, up from 193.
 P_RIDGE (28.42790, 77.20775) and P_LDA (28.60803, 76.90385) computed from the layers;
 `eval/points.json` 18 → 26 points. Both new layers are served and drawn, off by default.
 
-**`reports/location_compare_v3.md`, comparison E, "Can I build a house here?"** At
+**`reports/archive/location_compare_v3.md`, comparison E, "Can I build a house here?"** At
 **P_LDA** plain hybrid returns TOD and HDC FAQs — the wrong policy entirely — and
 location-aware search returns **4.4.3 LDA Development Control Norms at rank 1**, 4.4 at
 rank 2, LDA FAQs at 3 and 5, after excluding 20 chunks. At **P_RIDGE** it returns 10.1's
@@ -272,7 +272,7 @@ query matched the wrong thing — the script prints the count, the element total
 first and last name for exactly that reason. Then re-run the live check, which should now
 answer the metro queries from the gazetteer with no network at all:
 ```powershell
-uv run python scripts\check_geocoding.py --budget 2
+uv run python scripts\analysis\check_geocoding.py --budget 2
 ```
 
 **3. Review the chunk audit and the tag samples. (20 min)** This is the part only you can
@@ -280,7 +280,7 @@ judge.
 ```powershell
 code reports\chunk_audit_after.md      # read the before/after table, then the examples
 code data\processed\tag_report.md      # ridge 37 mentions, lda 15 primary - do they look right?
-code reports\location_compare_v3.md    # comparison E is the new one
+code reports\archive\location_compare_v3.md    # comparison E is the new one
 ```
 Specifically: do the `ridge` mentions look like the Ridge, and is leaving it unable to
 exclude the right call (D-069)?

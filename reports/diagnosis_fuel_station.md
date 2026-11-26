@@ -7,7 +7,7 @@ as D-086, and § 5 now records what it did and what it cost.**
 Regenerate every number here with:
 
 ```powershell
-uv run python scripts\diagnose_fuel_station.py
+uv run python scripts\analysis\diagnose_fuel_station.py
 ```
 
 which writes the full tables to
@@ -134,7 +134,7 @@ The expansion terms are not all the same kind of thing:
 For the first four, the appended words are the **heading vocabulary of a chapter**, so
 moving the dense query towards them moves it towards the right chapter — which is
 precisely the effect `docs/DEMO.md` beats 1, 2 and 4 demonstrate, and precisely what
-`reports/location_compare_v3.md` comparison E credits.
+`reports/archive/location_compare_v3.md` comparison E credits.
 
 For `zone_o` and `ridge` there is no chapter to move towards. These are the two topics
 that **may not exclude**, because MPD-2047 gives them no policy section (D-023, D-069,
@@ -199,7 +199,7 @@ Appending `Zone O Yamuna floodplain` supplies a new *subject*; that is a defect 
 question's subject is something else (a fuel station) and an *advantage* when the
 question's subject **is** the place. Both kinds of question exist at these two points,
 and the second kind now does worse. Measured over a 200-deep list, with
-`reports/location_compare_v4.md` carrying the generated tables:
+`reports/archive/location_compare_v4.md` carrying the generated tables:
 
 | point | question | clause | before | now |
 | --- | --- | --- | --- | --- |

@@ -122,3 +122,45 @@ check documented in the README, so it is a feature, not leftover debugging.
 (which is already public through the repository URL and the commit author). Left as is.
 
 **Frontend:** all five dependencies are used; no component is unreferenced.
+
+### Task 4: layout
+
+Decision record: D-118.
+
+**Moved with `git mv` (18 files, history preserved):**
+
+- To `scripts/analysis/` (7): `audit_chunks.py`, `check_geocoding.py`,
+  `classify_citation_failures.py`, `compare_plan_versions.py`, `day2_queries.py`,
+  `day3_location_compare.py`, `diagnose_fuel_station.py`.
+- To `reports/archive/` (11): `live_answers_v1.md`, `live_answers_v2.md`,
+  `live_run_state.json`, `live_run_state_v2.json`, `day2_queries.md`,
+  `day3_location_compare.md`, `day3_location_compare_v2.md`, `location_compare_v3.md`,
+  `location_compare_v4.md`, `overnight_run.md`, `night2_run.md`.
+
+**Kept in `scripts/` on purpose:** `tune_abstention.py` and `remap_eval_ids.py` (the
+evaluation's tools), `live_run.py` (real-model runs, with tests), `summarize_logs.py` (an
+operations tool), `make_data_bundle.py` (deployment), `search.py` and `show_chunk.py`
+(documented in the README). `show_page.py` is referenced by nothing; it is a small
+page-text inspector, so it stayed next to `show_chunk.py` rather than being deleted (see
+"Needs a decision").
+
+**References updated:** 112 exact path strings in code, docs, tests, `DECISIONS.md` and
+report text; 12 relative markdown links. Link check before and after: 84 links, 0 broken
+→ 92 links, 0 broken. `scripts/live_run.py` and `classify_citation_failures.py` default
+to the v1 state and report files, so those defaults now point into `reports/archive/`.
+The four moved scripts that put the repository root on `sys.path` now use `parents[2]`.
+All seven moved scripts start (`--help`) as before.
+
+**`reports/README.md`:** `location_compare_v5.md` was never listed. It is now Current;
+v4 moved to Superseded (the README's own rule: a new version moves the old one down).
+Also listed for the first time: `manual_checks.md`, `freeze_v1.0-rc1.md` and the three
+`live_run_state_fix1*.json` files.
+
+**Stray files removed:** six `.gitkeep` files in folders that already hold tracked files
+(`data/layers`, `data/reference`, `eval`, `reports`, `tests`, `web`). No temp or editor
+files were tracked.
+
+**Found, not fixed:** `scripts/analysis/compare_plan_versions.py` needs
+`MPD47_PUBLICATION_EN` pages in `pages.jsonl`; that document is no longer indexed, so it
+exits with its own "Need pages for both ..." message. Same behaviour as before the move.
+It is a finished one-off, kept as a record of how the duplicate was ruled out.

@@ -1,6 +1,6 @@
 # Why the citation retries happened (v1)
 
-Read from `reports/live_run_state.json`, 37 recorded case(s), 26 of them map mode. Regenerate with `uv run python scripts\classify_citation_failures.py`.
+Read from `reports/archive/live_run_state.json`, 37 recorded case(s), 26 of them map mode. Regenerate with `uv run python scripts\analysis\classify_citation_failures.py`.
 
 ## The question this file was asked, and why it cannot be answered exactly
 

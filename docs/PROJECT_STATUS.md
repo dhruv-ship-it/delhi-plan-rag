@@ -78,7 +78,7 @@ Everything in this table exists, is tested, and runs.
 | **LLM wrapper** | [app/llm.py](../app/llm.py) | The only module that imports `anthropic` or `openai`. `LLM_PROVIDER` picks Anthropic or **Groq** (D-082); `GroqLLM` translates both ways so nothing else knows which; `FakeLLM` is the scripted stand-in every test uses. `json_object` asks for Groq's JSON mode, confirmed live on `gpt-oss-120b` (D-088) |
 | **PDF extraction** | [app/extract.py](../app/extract.py), [app/cleaning.py](../app/cleaning.py) | 560 pages extracted from 4 indexed documents, 1-based page numbers throughout |
 | **Chunking** | [app/chunking.py](../app/chunking.py) | 653 chunks, cut on the documents' own headings. Five systematic defects found and fixed by audit (D-066) |
-| **Audit** | [app/audit.py](../app/audit.py), [scripts/audit_chunks.py](../scripts/audit_chunks.py) | Eight mechanical quality checks with examples; before/after reports in `reports/` |
+| **Audit** | [app/audit.py](../app/audit.py), [scripts/analysis/audit_chunks.py](../scripts/analysis/audit_chunks.py) | Eight mechanical quality checks with examples; before/after reports in `reports/` |
 | **Zone tagging** | [app/tagging.py](../app/tagging.py) | Six topics; 207 of 653 chunks tagged. Four may exclude, two may only boost |
 | **Indexes** | [app/indexing.py](../app/indexing.py) | Chroma (700 × 384-dim vectors) + BM25 pickle, both local and persistent |
 | **Retrieval** | [app/retrieval.py](../app/retrieval.py) | Hybrid search, RRF at k=60, raw per-index scores carried on every result |
@@ -138,7 +138,7 @@ This is the section that decides what you are allowed to say about this project.
   *right* is still not measured at all.
 - **The fuel-station miss is fixed and the fix is bounded.** `11.1.1@p854` is rank 1 at
   P_ZONEO under both wordings, three of the five demo beats are bit-identical, and
-  `reports/location_compare_v4.md` shows **2 of 9 points changed** — the two the change
+  `reports/archive/location_compare_v4.md` shows **2 of 9 points changed** — the two the change
   is about. The cost is measured too, and it is real (D-086).
 
 ### Not checked by a human — be explicit about this
@@ -147,7 +147,7 @@ This is the section that decides what you are allowed to say about this project.
 | --- | --- |
 | **The chunk samples have not been hand-reviewed.** `reports/chunk_audit_after.md` and `data/processed/chunk_sample.md` exist and the mechanical checks pass, but no person has read a sample of chunks and said "yes, these are clauses". | Any claim that chunking is *good*, as opposed to passing its own checks |
 | **The tag samples have not been hand-reviewed.** `data/processed/tag_sample.md` exists; nobody has read the 37 `ridge` mentions to confirm they are about the Ridge, or the 15 `lda` primaries. | Confidence in the exclude/boost calls, particularly D-069 for `ridge` |
-| **No live answer has been read by a person.** 37 in `reports/live_answers_v1.md` and 18 more in `reports/live_answers_v2.md` (D-085, D-091). Every mechanical rule in both files is syntax, not judgement. **Two things make this the top of the list now.** v2's answers are *much* shorter — median 116 words → 42, median citations 2 → 1 — and whether that is prompt rule 8 removing unsupported padding or the model dropping detail a user wanted is a question only a reader can answer. And `demo-07` still answers a should-abstain question: 60 confident words at P_RIDGE, down from 134, citing clauses that do not say it. | Any claim about answer quality or citation accuracy. The answers exist, the structure is sound, and their correctness is unassessed |
+| **No live answer has been read by a person.** 37 in `reports/archive/live_answers_v1.md` and 18 more in `reports/archive/live_answers_v2.md` (D-085, D-091). Every mechanical rule in both files is syntax, not judgement. **Two things make this the top of the list now.** v2's answers are *much* shorter — median 116 words → 42, median citations 2 → 1 — and whether that is prompt rule 8 removing unsupported padding or the model dropping detail a user wanted is a question only a reader can answer. And `demo-07` still answers a should-abstain question: 60 confident words at P_RIDGE, down from 134, citing clauses that do not say it. | Any claim about answer quality or citation accuracy. The answers exist, the structure is sound, and their correctness is unassessed |
 | **The sub-phrase geocoding fallback has never run live.** D-090 is covered by nine unit tests and nothing triggered it in v2: the agent asked `locate_place("Chhatarpur")` on its own, which is D-089's prompt fix, so the fallback was never reached. | Any claim that the fallback works outside its tests |
 | **The evaluation questions are unverified.** All 60 in `eval/questions_draft.jsonl` are `drafted_by: claude_code` and `verified: false`. They were written by Claude *from the chunks*, which is the one setup that flatters retrieval metrics. | Every retrieval number. This is the single biggest blocker |
 | **The Docker image has never been built.** True of the rewritten one too (D-115): the sandbox that wrote it cannot reach a container registry. It was verified by reading it against the audit, by parsing its instructions, by running both python snippets it embeds, and by `tests/test_deploy_files.py`, which pins the dozen facts the deployment turns on. The first real build is the GitHub Actions run in step C of `docs/DEPLOY.md`. | Any claim that it deploys |
@@ -207,7 +207,7 @@ Regenerate with `uv run python scripts/04_tag_zones.py`, which rewrites
 
 1. **The live answers exist but nobody has read them, and that is now the single
    biggest gap.** Two runs: 37 cases in v1 and the same 21 DEMO and agent cases again in
-   v2 after D-086 to D-090 (`reports/live_answers_v1.md`, `reports/live_answers_v2.md`,
+   v2 after D-086 to D-090 (`reports/archive/live_answers_v1.md`, `reports/archive/live_answers_v2.md`,
    D-085 and D-091). Three of v1's four findings are **fixed and measured**: the citation
    retry has gone from firing on 18 of 22 map answers to **never**; agent mode, which
    cited far worse than map mode because it had to reproduce a whole chunk id, now
@@ -250,7 +250,7 @@ Regenerate with `uv run python scripts/04_tag_zones.py`, which rewrites
    1 to outside a 200-deep list, and "Can I build a house here?" at P_RIDGE loses the
    Regional Park definition the same way. A measured four-list alternative keeps both
    sides and is **not applied**, waiting on the verified questions like everything else
-   (D-086). `reports/location_compare_v4.md` has the before/after at nine points.
+   (D-086). `reports/archive/location_compare_v4.md` has the before/after at nine points.
 5. **The corpus is what it is.** 45 of the FAQ's 99 chunks are under 40 words (one Q+A is
    one chunk); 18 chunks are under 40% alphabetic because they are norms tables; the NGT
    report is a scan; nine drainage tables defeated table detection. Documented in
@@ -319,8 +319,8 @@ dependency order:
 5. ~~**Set up the API key**~~ — **done**, as a Groq key rather than an Anthropic one, so
    there is no bill to limit (D-082). `uv run python -m app.llm` confirms it.
 6. ~~**Live-test real answers**~~ — **done twice**: 37 cases in
-   `reports/live_answers_v1.md` and the 21 DEMO and agent cases again in
-   `reports/live_answers_v2.md` after the five fixes (D-085, D-091). What is left is the
+   `reports/archive/live_answers_v1.md` and the 21 DEMO and agent cases again in
+   `reports/archive/live_answers_v2.md` after the five fixes (D-085, D-091). What is left is the
    part only a person can do: **read v2's 18 answers** and say which are right, in this
    order — `demo-07` (still answers where it should decline), `agent-02` (answers about
    the floodplain at a point that is not in it), then any two short ones, because the

@@ -535,7 +535,7 @@ def citations_from(
 # than on the model. `citation_problems(render_markdown(...))` has to come back empty,
 # and `tests/test_answer.py` asserts exactly that — which is what keeps the published
 # output format a format the old checker would have accepted, so no client had to
-# change. `scripts/classify_citation_failures.py` reads the splitter directly, to
+# change. `scripts/analysis/classify_citation_failures.py` reads the splitter directly, to
 # measure the shape of the answers v1 produced.
 
 

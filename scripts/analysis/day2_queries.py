@@ -1,7 +1,7 @@
-"""Run the eight Day 2 test queries in all three modes and write reports/day2_queries.md.
+"""Run the eight Day 2 test queries in all three modes and write reports/archive/day2_queries.md.
 
 Reads  the indexes in data/index/
-Writes reports/<--out>.md, default reports/day2_queries.md
+Writes reports/<--out>.md, default reports/archive/day2_queries.md
 
 The file is for reading by hand. Nothing here judges a result: the point is to see what
 dense search finds that keyword search misses, and the other way round, before any of
@@ -12,7 +12,7 @@ cross-encoder (D-070). It is the only mode that reads the query and the chunk to
 rather than comparing two separately computed representations, so it is the one worth
 reading when hybrid puts something plausible-but-wrong first.
 
-Safe to re-run. Run with: uv run python scripts/day2_queries.py
+Safe to re-run. Run with: uv run python scripts/analysis/day2_queries.py
 """
 
 import argparse
@@ -96,7 +96,7 @@ def main() -> int:
     lines = [
         "# The eight test queries, every retrieval mode",
         "",
-        f"Generated {date.today().isoformat()} by `scripts/day2_queries.py`.",
+        f"Generated {date.today().isoformat()} by `scripts/analysis/day2_queries.py`.",
         "",
         f"Eight queries, {len(all_modes)} modes each, top {K}. {len(index)} chunks indexed.",
         "",

@@ -1,9 +1,9 @@
 """Classify the citation-check failures of a live run, by the rule that rejected them.
 
-    uv run python scripts/classify_citation_failures.py
-    uv run python scripts/classify_citation_failures.py --state reports/live_run_state_v2.json
+    uv run python scripts/analysis/classify_citation_failures.py
+    uv run python scripts/analysis/classify_citation_failures.py --state reports/archive/live_run_state_v2.json
 
-`reports/live_answers_v1.md` says 18 of the map-mode cases needed the single citation
+`reports/archive/live_answers_v1.md` says 18 of the map-mode cases needed the single citation
 retry (D-085), which made the retry part of the normal path rather than a safety margin.
 This script asks the next question: **which rule kept firing.** There are only three
 (D-043) — an unknown marker, a sentence with no marker, and an empty answer — and they
@@ -29,7 +29,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.answer import MARKER, sentences_of  # noqa: E402
 from app.extract import use_utf8_output  # noqa: E402
@@ -321,8 +321,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--state",
-        default="reports/live_run_state.json",
-        help="the live-run state file to read (default reports/live_run_state.json)",
+        default="reports/archive/live_run_state.json",
+        help="the live-run state file to read (default reports/archive/live_run_state.json)",
     )
     parser.add_argument(
         "--out",

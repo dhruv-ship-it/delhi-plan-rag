@@ -164,3 +164,87 @@ files were tracked.
 `MPD47_PUBLICATION_EN` pages in `pages.jsonl`; that document is no longer indexed, so it
 exits with its own "Need pages for both ..." message. Same behaviour as before the move.
 It is a finished one-off, kept as a record of how the duplicate was ruled out.
+
+### Task 5: fresh-clone setup
+
+Decision record: D-119.
+
+**5a. `scripts/download_sources.py`** (logic in `app/download.py`, 20 tests in
+`tests/test_download.py`, none touching the network). Covers the three `include=yes` rows and the one
+`include=reference` row:
+
+| doc_id | URL type | Behaviour |
+| --- | --- | --- |
+| `MPD47_GAZETTE_EN` | direct PDF, dda.gov.in | downloaded |
+| `MPD47_FAQ` | direct PDF, dda.gov.in | downloaded |
+| `DHC_YAMUNA_20240708` | web page, indiankanoon.org | exact manual steps printed |
+| `MPD47_LANDUSE_PLAN` (`reference`) | direct PDF, dda.gov.in | downloaded into `data/reference/` |
+
+- `--dry-run` verified, against `data/raw/` (reports all three present, exit 0) and against
+  an empty folder (2 would download, 1 manual, nothing written).
+- **The one real download failed.** `MPD47_FAQ` from dda.gov.in: `SSLError`,
+  `CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate`. The script handled it
+  as designed (one clear sentence, nothing left in the folder, browser fallback printed).
+  No second attempt was made, because the network allowance was spent. The success path was
+  therefore verified over a real HTTP stack on loopback instead (the real FAQ PDF served from
+  127.0.0.1: 466,531 bytes, byte-identical; HTML under a `.pdf` name refused; 404 refused;
+  closed port handled). **Not seen: the real dda.gov.in download succeeding.** See "Needs a
+  decision".
+
+**5b. Missing-data startup message.** `scripts/serve.py` already refused to start without
+the index or layers, but it checked only two files and said "run 05_build_index.py", which
+is wrong on a fresh clone (the chunks do not exist yet). It now uses the existing
+`missing_runtime_data()` (chunks, keyword index, vector index, layers), prints one message
+from the new `describe_missing_data()` naming each missing piece and pointing at
+`docs/SETUP.md`, and exits 1. Two tests added.
+
+**5c. `docs/SETUP.md`** written: prerequisites, clone, `uv sync`, `.env`, source download,
+the data build (time and downloads per script), web build, run, tests, development mode,
+troubleshooting (Groq 429, port in use, execution policy, the missing-data message, the TLS
+failure, and more) and macOS/Linux notes. The macOS/Linux section has not been run on those
+systems, and says so.
+
+**5d. Walkthrough of a fresh clone.** `git clone` of this repository (from the local path, so
+it carried the unpushed commits and used no network) into `D:\projects\zwc`, then
+`docs/SETUP.md` followed step by step. Results:
+
+| SETUP step | Result in the clone |
+| --- | --- |
+| 2. `uv sync` | works (run with `--offline`, from the warm cache, in about 10 s) |
+| 2. `00_check_setup.py` | `Setup OK` |
+| 3. `Copy-Item .env.example .env` | works |
+| 4. `download_sources.py --dry-run` | 3 would download, 1 manual; writes nothing |
+| 4. `01_check_sources.py` | **failed until the reference PDF was present** (finding 1), then `OK` |
+| 5. `rebuild_all.ps1 -DryRun` | **crashed** (finding 2), then worked |
+| 5. `02_extract`, `build_chapter_map`, `03_chunk`, `04_tag_zones` | all exit 0 in 68 s; **`pages.jsonl` (528 lines) and `chunks.jsonl` (653 lines) are byte-identical to this repository's** (matching SHA-256) |
+| 6. `npm ci` + `npm run build` | works (offline, from the npm cache); the built asset hashes match this repository's |
+| `pytest -m "not needs_data"` | **621 passed, 4 skipped, 38 deselected**; ruff clean |
+| 7. `serve.py` with no data | prints the new missing-data message, exit 1 |
+
+**Findings, all fixed:**
+
+1. **`01_check_sources.py` requires the `include=reference` land-use plan**
+   (`data/reference/MPD47_LANDUSE_PLAN.pdf`, 17 MB, never indexed), so a clone that had
+   downloaded everything the docs mentioned still failed at the first step of
+   `rebuild_all.ps1`. `download_sources.py` now fetches reference rows into
+   `data/reference/` too (D-119) and SETUP says so. The check itself was not changed.
+2. **`rebuild_all.ps1` and `dev.ps1` crashed on a fresh clone** with "The property 'Count'
+   cannot be found on this object": under `Set-StrictMode`, `(Get-ChildItem ...).Count` throws
+   when the folder has no `.geojson` files. It never showed on the author's machine because
+   the layers exist there. Fixed with `@(...)` in both files; `check.ps1` already wrapped its
+   arrays.
+3. **`import anthropic` failed** in a first clone made 160 characters deep: one of that
+   package's file names is long enough to pass Windows' 260-character path limit, so the file
+   was not created. A SETUP troubleshooting row now says to clone near the drive root.
+4. `00_check_setup.py` still said ".env ... expected until Day 4"; it now points at SETUP.
+
+**Not verified:** step 5's `05_build_index` and `06_fetch_layers` (they download a ~130 MB model
+and the DDA layers, which the network allowance did not cover); `uv sync` and `npm ci` were run
+offline from their caches, so the real downloads from PyPI and npm were not exercised; the
+`git clone` of the GitHub URL in SETUP was replaced by a local clone; macOS and Linux.
+
+**Host conditions found while doing this (not repository problems):** the system drive `C:`
+had **about 70 MB free** of 200 GB, and Windows was low on memory (about 1 GB physical free,
+under 1 GB of commit headroom at worst). That made 28 tests fail with ONNX `bad allocation`
+during one run; the same code passed 662 tests once memory eased. This is a demo-day risk
+(Task 6 adds both checks to `preflight.py`).

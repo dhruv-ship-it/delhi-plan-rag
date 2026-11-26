@@ -123,6 +123,41 @@ def data_present(data_dir: Path | None = None) -> bool:
     return not missing_runtime_data(data_dir)
 
 
+#: What each item of `missing_runtime_data` is called to a person, and where it lives.
+MISSING_LABELS = {
+    "processed/chunks.jsonl": ("the chunks", "data/processed/chunks.jsonl"),
+    "index/bm25.pkl": ("the keyword index", "data/index/bm25.pkl"),
+    "index/chroma": ("the vector index", "data/index/chroma"),
+    "layers/dda": ("the DDA map layers", "data/layers/dda"),
+}
+
+
+def describe_missing_data(missing: list[str]) -> str:
+    """The one message `scripts/serve.py` prints instead of starting without data.
+
+    Plain text, no traceback, naming what is missing and pointing at docs/SETUP.md, because
+    on a fresh clone this is the first thing a person sees and it is not a bug: the data is
+    generated on each machine and never committed.
+    """
+    lines = [
+        "ZoneWise cannot start: the data it searches has not been built on this machine.",
+        "",
+        "Missing:",
+    ]
+    for item in missing:
+        label, where = MISSING_LABELS.get(item, (item, item))
+        lines.append(f"  - {label:<20} {where}")
+    lines += [
+        "",
+        "This is expected on a fresh clone: the data is generated, not committed.",
+        'Follow docs/SETUP.md, the step called "Build the data". In short:',
+        "  uv run python scripts/download_sources.py",
+        "  powershell -ExecutionPolicy Bypass -File scripts\\rebuild_all.ps1",
+        "Then start again:  uv run python scripts/serve.py",
+    ]
+    return "\n".join(lines)
+
+
 # --- the file list and the manifest ---------------------------------------------
 
 

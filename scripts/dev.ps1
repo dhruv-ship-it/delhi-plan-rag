@@ -55,7 +55,7 @@ if (-not (Test-Path (Join-Path $repoRoot 'data\index\bm25.pkl'))) {
 }
 $layers = Join-Path $repoRoot 'data\layers\dda'
 if (-not (Test-Path $layers) -or
-    (Get-ChildItem -Path $layers -Filter *.geojson -ErrorAction SilentlyContinue).Count -eq 0) {
+    @(Get-ChildItem -Path $layers -Filter *.geojson -ErrorAction SilentlyContinue).Count -eq 0) {
     $problems += 'No map layers (data/layers/dda/*.geojson). Run: uv run python scripts\06_fetch_layers.py'
 }
 if (-not (Test-Path (Join-Path $webDir 'node_modules'))) {

@@ -41,7 +41,7 @@ def check_env() -> list[str]:
     if env_file.exists():
         print(".env file: found")
     else:
-        print(".env file: not found (expected until Day 4; copy .env.example to .env)")
+        print(".env file: not found (copy .env.example to .env; see docs/SETUP.md step 3)")
     print(f"LLM_PROVIDER: {settings.llm_provider}   LLM_MODEL: {settings.llm_model}")
     for variable, present, usable in (
         ("ANTHROPIC_API_KEY", bool(settings.anthropic_api_key), settings.has_anthropic_key),

@@ -49,11 +49,12 @@ The developer is learning AI engineering. Architecture decisions are made by the
 ## Repo layout
 - app/        Python package: config, llm, extract, cleaning, chunking, tagging,
               indexing, retrieval, rerank, location, spatial, geocode, answer, agent,
-              api, audit, dev_eval, data_bootstrap
+              api, audit, dev_eval, data_bootstrap, download
 - scripts/    numbered pipeline scripts, run in order (00_ .. 09_), plus build_chapter_map,
-              build_gazetteer, search, show_chunk, show_page, serve, tune_abstention,
-              summarize_logs, remap_eval_ids, live_run, make_data_bundle,
-              and the Windows helpers rebuild_all.ps1, dev.ps1, check.ps1
+              download_sources, build_gazetteer, search, show_chunk, show_page, serve,
+              tune_abstention, summarize_logs, remap_eval_ids, live_run,
+              make_data_bundle, and the Windows helpers rebuild_all.ps1, dev.ps1,
+              check.ps1
 - scripts/analysis/  one-off analysis and diagnosis scripts that are not part of the
               pipeline, the app or the eval: audit_chunks, check_geocoding,
               classify_citation_failures, compare_plan_versions, day2_queries,
@@ -75,7 +76,7 @@ The developer is learning AI engineering. Architecture decisions are made by the
 - reports/    run reports written for a human to read (committed); README.md says which
               are current and which are superseded; reports/archive/ holds the superseded
               ones, kept for the record
-- docs/       ARCHITECTURE.md, DATA.md, LEARNING_NOTES.md, DEPLOY.md, DEMO.md,
+- docs/       SETUP.md, ARCHITECTURE.md, DATA.md, LEARNING_NOTES.md, DEPLOY.md, DEMO.md,
               PROJECT_STATUS.md (committed)
 - web/        React + Vite frontend; src/components/ holds the UI pieces
               (MapView, ZoneChips, AnswerPanel, ClauseDrawer, ToolTrace, Legend,

@@ -29,6 +29,7 @@ from app.data_bootstrap import (
     build_manifest,
     bundle_members,
     data_present,
+    describe_missing_data,
     download,
     ensure_data,
     host_of,
@@ -373,3 +374,28 @@ def test_retrying_waits_but_not_for_long(monkeypatch, tmp_path) -> None:
     # two waits for three attempts, and nothing after the last one
     assert len(slept) == 2
     assert sum(slept) <= 10
+
+
+# --- the message serve.py prints when there is no data --------------------------
+
+
+def test_the_startup_message_names_every_missing_piece_and_points_at_setup(tmp_path) -> None:
+    message = describe_missing_data(missing_runtime_data(tmp_path / "empty"))
+    for where in (
+        "data/processed/chunks.jsonl",
+        "data/index/bm25.pkl",
+        "data/index/chroma",
+        "data/layers/dda",
+    ):
+        assert where in message
+    assert "docs/SETUP.md" in message
+    assert "scripts/download_sources.py" in message
+    assert "Traceback" not in message
+
+
+def test_the_startup_message_lists_only_what_is_missing(tmp_path) -> None:
+    (tmp_path / "processed").mkdir()
+    (tmp_path / "processed" / "chunks.jsonl").write_text("{}", encoding="utf-8")
+    message = describe_missing_data(missing_runtime_data(tmp_path))
+    assert "data/processed/chunks.jsonl" not in message
+    assert "data/index/bm25.pkl" in message

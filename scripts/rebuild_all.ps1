@@ -74,7 +74,7 @@ $steps = @(
 
 # --- the two conditional steps --------------------------------------------------
 $haveLayers = (Test-Path $layersDir) -and
-              ((Get-ChildItem -Path $layersDir -Filter *.geojson -ErrorAction SilentlyContinue).Count -gt 0)
+              (@(Get-ChildItem -Path $layersDir -Filter *.geojson -ErrorAction SilentlyContinue).Count -gt 0)
 
 if ($RefreshLayers) {
     $layerReason = 'forced by -RefreshLayers'

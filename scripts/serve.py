@@ -18,6 +18,7 @@ import argparse
 import sys
 
 from app.config import PROVIDER_ANTHROPIC, PROVIDER_GROQ, env_int, settings
+from app.data_bootstrap import describe_missing_data, missing_runtime_data
 from app.extract import use_utf8_output
 
 #: Which environment variable holds each provider's key, so the message names the one
@@ -47,11 +48,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    if not settings.bm25_path.exists():
-        print("No search index found. Run: uv run python scripts/05_build_index.py")
-        return 1
-    if not settings.dda_layers_dir.exists() or not any(settings.dda_layers_dir.glob("*.geojson")):
-        print("No map layers found. Run: uv run python scripts/06_fetch_layers.py")
+    missing = missing_runtime_data()
+    if missing:
+        print(describe_missing_data(missing))
         return 1
 
     print(f"ZoneWise API on http://{args.host}:{args.port}")

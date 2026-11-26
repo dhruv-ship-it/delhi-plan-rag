@@ -283,3 +283,51 @@ possible here and none exist in the repository.
 
 **Host conditions this section is written around:** see the end of 5d (`C:` nearly full,
 memory pressure that failed 28 tests in one run).
+
+### Task 7: documentation for readers
+
+**7a. `README.md`.** A new *Start here* section sits above the existing detail: what it is (three
+sentences), why it is a GenAI project (a table naming each technique, the file and the
+functions), a quick start that links `docs/SETUP.md`, a project-structure table, a
+documentation index, a Team section with `<Name 1>`, `<Name 2>`, `<Name 3>` placeholders,
+limitations, and the not-legal-advice note. The rest was reconciled with the repository:
+
+- **The evaluation section was rewritten.** It said "results pending a verified question
+  set", but 57 questions were verified on 23 October and `eval/results/20261023_004654.md`
+  exists. It now shows the five main configurations with their intervals, the paired
+  location-step result (+0.320 recall@5, interval [+0.120, +0.520]), the finding that plain
+  hybrid did not beat dense alone on this set, the reranker's cost, and the caveats (small
+  set, questions drafted by an AI then verified). The numbers were copied from the results
+  file, not recomputed.
+- Stale figures fixed: 560 pages to 528, "11,126 tokens" to 10,450 terms (measured from the
+  BM25 index), 629 and 591 tests to 693 and 655 (measured with `--collect-only`), and the
+  limitation "no published evaluation numbers". The CI badge pointed at `OWNER/REPO`; it now
+  points at `dhruv-ship-it/delhi-plan-rag`. The duplicate project-structure block at the
+  bottom became a pointer. A note that the Azure deployment is planned, not done, sits under
+  "Deploying it".
+- The same count fixes were made in `CLAUDE.md`, `scripts/check.ps1` (it printed "591
+  expected"), the CI workflow comment, `docs/ARCHITECTURE.md` and `docs/LEARNING_NOTES.md`.
+
+**README commands checked** (every command in a README code block):
+
+| Result | Commands |
+| --- | --- |
+| Run and working here | `search.py` (plain and with `--lat/--lon`), `show_chunk.py`, `serve.py`, `uv run pytest` (both forms), `uv run ruff check .`, `check.ps1 -NoData -SkipWeb`, `rebuild_all.ps1 -DryRun`, `eval/run_eval.py --help`, `make_data_bundle.py --help`, `preflight.py --no-llm` |
+| Run and working in a fresh clone | `git clone`, `uv sync`, `Copy-Item .env.example .env`, `download_sources.py --dry-run`, `00_check_setup`, `01_check_sources`, `02_extract`, `build_chapter_map`, `03_chunk`, `04_tag_zones`, `npm ci`, `npm run build`, `serve.py` with no data (prints the new message), `rebuild_all.ps1 -DryRun`, `dev.ps1` (refuses politely) |
+| Not run, and why | `05_build_index` (downloads a model and rewrites the index), `06_fetch_layers` and `rebuild_all.ps1 -RefreshLayers` (network), `07_test_points`, `08_eval_points`, `09_draft_questions` (each rewrites a committed data file; `09` overwrites `eval/questions_draft.jsonl`, which the README now says), `dev.ps1` and `npm run dev` (open servers; the script exists in `package.json`), `uv run python -m app.llm` (several Groq requests; the one allowed ping goes to the preflight in Task 8), `docker run` (the image has never been built) |
+
+**7b. `docs/CODE_TOUR.md`** (about two pages): the folder map; one `/api/ask` request in 12
+steps with the file and function at each; the offline pipeline in order; and a table of where
+each GenAI part lives (prompt building, the LLM adapter, JSON validation, the agent loop, the
+claim checker, abstention) and which test file covers it. Function names were taken from
+`grep` of the code, not from memory.
+
+**7c. `docs/PROJECT_STATUS.md`** brought up to date: the dated header, the freeze section (it was present; an update paragraph
+says the evaluation has run, the open settings are undecided, nothing behavioural changed, and
+the Azure deployment is planned), the test count, the component table (528 pages, 653 vectors,
+the new setup helpers, deployment marked planned), section 3 (what a human has checked now
+lists the 57 verified questions, Phase B and Phase C; the rows that said those had not
+happened are gone; "no quotable numbers" became "what you may quote, and what not"), the key
+numbers, the first known limitation, the open decisions (the reranker row now cites the verified
+numbers), the manual to-do list (verify and evaluate marked done) and the document index.
+`reports/README.md` lists this audit as the latest report.

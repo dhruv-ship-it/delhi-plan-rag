@@ -1,6 +1,7 @@
 # Project status
 
-**As of 20 October 2026.** This page is for whoever picks ZoneWise up next with no memory
+**As of 26 November 2026**, brought up to date for the course submission (the changes are
+logged in [reports/cleanup_audit.md](../reports/cleanup_audit.md)). This page is for whoever picks ZoneWise up next with no memory
 of it — a new AI session, or Dhruv in three weeks. It is deliberately not architecture
 (that is [ARCHITECTURE.md](ARCHITECTURE.md)) and not history (that is
 [reports/](../reports/README.md)). It is **state**: what exists, what a human has actually
@@ -29,6 +30,15 @@ proves nothing about the target. Three settings are deliberately left open, each
 | `ABSTAIN_THRESHOLD` | provisional (D-071) | `scripts\tune_abstention.py` on verified questions only |
 | `USE_RERANKER` | off (D-070) | comparing `hybrid+location` against `hybrid+location+rerank` in the verified report |
 
+**Update, 26 November 2026.** The evaluation this freeze waited for has run: retrieval was
+scored on 23 October against 57 human-verified questions
+([eval/results/20261023_004654.md](../eval/results/20261023_004654.md), summarised in the
+README). The freeze still stands for what it covers: the three open settings in the table
+above have **not** been decided, and the submission cleanup changed no retrieval, prompt,
+threshold, model setting, API response shape or UI behaviour (see the cleanup audit). The
+deployment target is Azure App Service for Containers (D-111); the deployment is **planned,
+not carried out**.
+
 A fix is allowed only for a defect a human check actually finds, must be minimal and done
 in one round, and is followed by its own tag, `v1.0-rc2` — not folded into further feature
 work. Documentation, `DECISIONS.md` and reports are not frozen; this entry and the parts
@@ -41,12 +51,14 @@ free-tier token limit reset). 17 answered, 6 declined, 0 failed, 123,276 tokens 
 `reports/manual_checks.md` judges them case by case, and fix round 1 (D-100 to D-107)
 is what came out of that reading.
 
-**Current test count: 628 pass, 1 skipped on Windows** (deployment preparation; 554 after fix round 1, 527 when `v1.0-rc1` was tagged).
+**Current test count: 693 tests, of which 692 pass and 1 is skipped on Windows; 655 need no
+built data** (it was 628 passed at the deployment preparation, 554 after fix round 1 and 527
+when `v1.0-rc1` was tagged).
 
 **Open items, in order.** Phase D — trying to break it, to run on the deployed app
 (`reports/manual_checks.md`, not done yet) — then Phase E — decide the reranker, Phase F
 — build the image, which is now a GitHub Actions run rather than a laptop `docker build`
-(D-115), and Phase G — deploy, record the demo GIF and make the repository public.
+(D-115), and Phase G — deploy and record the demo GIF (the repository has since been made public).
 **The deployment plumbing itself is done** (D-109 to D-115, `reports/deploy_prep.md`):
 the host is chosen, the image is code-only, the data travels as a bundle, and
 `docs/DEPLOY.md` is the click-by-click runbook. What has not happened is anyone running
@@ -76,11 +88,11 @@ Everything in this table exists, is tested, and runs.
 | --- | --- | --- |
 | **Config** | [app/config.py](../app/config.py) | One frozen `Settings`, every value readable from `.env`; a malformed value falls back rather than stopping the server (D-065) |
 | **LLM wrapper** | [app/llm.py](../app/llm.py) | The only module that imports `anthropic` or `openai`. `LLM_PROVIDER` picks Anthropic or **Groq** (D-082); `GroqLLM` translates both ways so nothing else knows which; `FakeLLM` is the scripted stand-in every test uses. `json_object` asks for Groq's JSON mode, confirmed live on `gpt-oss-120b` (D-088) |
-| **PDF extraction** | [app/extract.py](../app/extract.py), [app/cleaning.py](../app/cleaning.py) | 560 pages extracted from 4 indexed documents, 1-based page numbers throughout |
+| **PDF extraction** | [app/extract.py](../app/extract.py), [app/cleaning.py](../app/cleaning.py) | 528 pages extracted from 3 indexed documents, 1-based page numbers throughout |
 | **Chunking** | [app/chunking.py](../app/chunking.py) | 653 chunks, cut on the documents' own headings. Five systematic defects found and fixed by audit (D-066) |
 | **Audit** | [app/audit.py](../app/audit.py), [scripts/analysis/audit_chunks.py](../scripts/analysis/audit_chunks.py) | Eight mechanical quality checks with examples; before/after reports in `reports/` |
 | **Zone tagging** | [app/tagging.py](../app/tagging.py) | Six topics; 207 of 653 chunks tagged. Four may exclude, two may only boost |
-| **Indexes** | [app/indexing.py](../app/indexing.py) | Chroma (700 × 384-dim vectors) + BM25 pickle, both local and persistent |
+| **Indexes** | [app/indexing.py](../app/indexing.py) | Chroma (653 × 384-dim vectors) + BM25 pickle, both local and persistent |
 | **Retrieval** | [app/retrieval.py](../app/retrieval.py) | Hybrid search, RRF at k=60, raw per-index scores carried on every result |
 | **Query expansion scope** | [app/location.py](../app/location.py) | Only the **four** topics with a policy section expand the query — the same four that may exclude (D-086) |
 | **Reranker** | [app/rerank.py](../app/rerank.py) | Cross-encoder, working and measured — **off by default** (2.4 s vs 0.031 s a query, D-070) |
@@ -91,8 +103,9 @@ Everything in this table exists, is tested, and runs.
 | **HTTP API** | [app/api.py](../app/api.py) | Seven public endpoints, five of which need no API key; rate limits, body-size check, four security headers, JSONL request log |
 | **Dev eval screen** | [app/dev_eval.py](../app/dev_eval.py), [web/src/components/VerifyPanel.jsx](../web/src/components/VerifyPanel.jsx) | Four endpoints, **404 unless `ZONEWISE_DEV=1`** (D-075); writes `eval/questions_verified.jsonl` and never touches the draft |
 | **Frontend** | [web/](../web/) | React + Vite + react-leaflet; map, zone chips, answer panel, clause drawer, tool trace, legend, verify panel |
-| **Evaluation** | [eval/](../eval/README.md) | `metrics.py` (recall@k, MRR, bootstrap CIs), `run_eval.py` scoring four configurations |
-| **Deploy** | [Dockerfile](../Dockerfile), [app/data_bootstrap.py](../app/data_bootstrap.py), [scripts/make_data_bundle.py](../scripts/make_data_bundle.py), [docs/DEPLOY.md](DEPLOY.md) | Two-stage build carrying **code only**; the runtime data is a zip in private blob storage, fetched and checksummed at startup (D-112, D-114); Azure App Service B1 runbook with a cost-safety checklist |
+| **Evaluation** | [eval/](../eval/README.md) | `metrics.py` (recall@k, MRR, bootstrap CIs), `run_eval.py` scoring six configurations (dense, BM25, hybrid, hybrid+location, its pre-D-093 variant, and +rerank); `answer_eval.py` for answer-level scoring (D-116, written and tested; no completed run is recorded) |
+| **Deploy** | [Dockerfile](../Dockerfile), [app/data_bootstrap.py](../app/data_bootstrap.py), [scripts/make_data_bundle.py](../scripts/make_data_bundle.py), [docs/DEPLOY.md](DEPLOY.md) | Two-stage build carrying **code only**; the runtime data is a zip in private blob storage, fetched and checksummed at startup (D-112, D-114); Azure App Service B1 runbook with a cost-safety checklist. **Planned, not carried out** |
+| **Setup helpers** | [app/download.py](../app/download.py), [app/preflight.py](../app/preflight.py), [docs/SETUP.md](SETUP.md) | `scripts/download_sources.py` fetches the source PDFs (D-119); `scripts/preflight.py` checks a machine is ready to demo (D-120); a fresh clone was walked through the setup guide and reproduces `pages.jsonl` and `chunks.jsonl` byte for byte |
 | **Image CI** | [.github/workflows/image.yml](../.github/workflows/image.yml) | Builds and pushes `ghcr.io/<owner>/zonewise:latest` and `:<short sha>` on demand and on a `v*` tag (D-115) |
 | **CI** | [.github/workflows/ci.yml](../.github/workflows/ci.yml) | Tests without data + frontend build, on every push |
 | **Windows helpers** | [scripts/rebuild_all.ps1](../scripts/rebuild_all.ps1), [dev.ps1](../scripts/dev.ps1), [check.ps1](../scripts/check.ps1) | Rebuild the pipeline, start both servers, run all three checks |
@@ -105,10 +118,19 @@ This is the section that decides what you are allowed to say about this project.
 
 ### Verified by a human
 
-- **The source documents.** Which 4 of 13 are indexed, and why each of the 9 is excluded:
-  6 are 2-page scanned pamphlets with no text layer, 1 is the land-use plan (scanned,
-  used by hand on day 3), 1 has a dead source link, and 1 is the publication edition
-  carrying the same text as the gazette. Dhruv's own call, in `data/sources.csv`.
+- **The source documents.** Which 3 of 13 are indexed, and why each of the other 10 is
+  not: 6 are 2-page scanned pamphlets with no text layer, 1 is the land-use plan
+  (scanned, used by hand on day 3), 1 has a dead source link, 1 is the publication
+  edition carrying the same text as the gazette, and 1 (the GNCTD report to the NGT)
+  has an unreadable OCR text layer (D-105). Dhruv's own call, in `data/sources.csv`.
+- **The evaluation questions.** 57 of the 60 drafted questions were accepted and 3
+  rejected by Dhruv in the Verify screen (`eval/questions_verified.jsonl`, 23 October).
+- **Data quality, by sample** (Phase B of `reports/manual_checks.md`): 17 of 20 sampled
+  chunks clean, 28 of 30 sampled zone tags correct (all 9 `zone_primary` tags), and the map
+  preview returns the right zones at all 8 test points.
+- **The live answers.** The 23 answers of the third real-model run were read one by one
+  (Phase C): of 17 answers 8 were right, 4 thin and 5 wrong, and 5 of 6 declines were right.
+  Fix round 1 came out of that reading.
 - **The gazette's page range.** That the English text starts at page 640 of the gazette
   PDF was read off the document by hand.
 - **The test points.** The 8 points in `data/test_points.json` were checked against the
@@ -145,24 +167,25 @@ This is the section that decides what you are allowed to say about this project.
 
 | Not yet checked | What that blocks |
 | --- | --- |
-| **The chunk samples have not been hand-reviewed.** `reports/chunk_audit_after.md` and `data/processed/chunk_sample.md` exist and the mechanical checks pass, but no person has read a sample of chunks and said "yes, these are clauses". | Any claim that chunking is *good*, as opposed to passing its own checks |
-| **The tag samples have not been hand-reviewed.** `data/processed/tag_sample.md` exists; nobody has read the 37 `ridge` mentions to confirm they are about the Ridge, or the 15 `lda` primaries. | Confidence in the exclude/boost calls, particularly D-069 for `ridge` |
-| **No live answer has been read by a person.** 37 in `reports/archive/live_answers_v1.md` and 18 more in `reports/archive/live_answers_v2.md` (D-085, D-091). Every mechanical rule in both files is syntax, not judgement. **Two things make this the top of the list now.** v2's answers are *much* shorter — median 116 words → 42, median citations 2 → 1 — and whether that is prompt rule 8 removing unsupported padding or the model dropping detail a user wanted is a question only a reader can answer. And `demo-07` still answers a should-abstain question: 60 confident words at P_RIDGE, down from 134, citing clauses that do not say it. | Any claim about answer quality or citation accuracy. The answers exist, the structure is sound, and their correctness is unassessed |
 | **The sub-phrase geocoding fallback has never run live.** D-090 is covered by nine unit tests and nothing triggered it in v2: the agent asked `locate_place("Chhatarpur")` on its own, which is D-089's prompt fix, so the fallback was never reached. | Any claim that the fallback works outside its tests |
-| **The evaluation questions are unverified.** All 60 in `eval/questions_draft.jsonl` are `drafted_by: claude_code` and `verified: false`. They were written by Claude *from the chunks*, which is the one setup that flatters retrieval metrics. | Every retrieval number. This is the single biggest blocker |
+| **Written answers are not scored over the verified questions.** The retrieval evaluation has run; `eval/answer_eval.py` (D-116) has not been run to completion, so the share of answers that cite a verified clause, and the claim check's verdict counts over the whole set, are not measured. What exists is a human reading of 17 answers | Any claim about answer quality as a rate |
+| **Phase D, trying to break it, has not been done** (`reports/manual_checks.md`); it was to run on the deployed app, and nothing is deployed | Any claim about robustness under adversarial use |
 | **The Docker image has never been built.** True of the rewritten one too (D-115): the sandbox that wrote it cannot reach a container registry. It was verified by reading it against the audit, by parsing its instructions, by running both python snippets it embeds, and by `tests/test_deploy_files.py`, which pins the dozen facts the deployment turns on. The first real build is the GitHub Actions run in step C of `docs/DEPLOY.md`. | Any claim that it deploys |
 
 
-### So: there are no resume-quotable numbers yet
+### So: what you may quote
 
-**Do not quote any retrieval metric from this repository.** The only numbers that exist
-come from questions Claude wrote about chunks Claude could see, and both the recall
-figures and the abstention threshold are fitted to them. `eval/results/` contains only
-`DRYRUN_*` files, and they carry a banner saying so.
+The retrieval numbers in `eval/results/20261023_004654.md` are now over questions a person
+verified, and are quotable **with `n` and the confidence interval, and with where the
+questions came from stated**: they were drafted by an AI from the chunks, then verified by
+a person (57 accepted, 3 rejected). For example, hybrid + location reaches recall@5 0.714
+[0.592, 0.837] over 49 answerable questions, and on the 25 questions that carry a point it
+adds +0.320 [+0.120, +0.520] in recall@5 over plain hybrid. Plain hybrid did **not** beat
+dense alone on this set.
 
-The path to real numbers is: verify ≥40 questions in the Verify screen → run
-`eval/run_eval.py` → *those* are quotable, with the confidence interval and the value of
-n, and saying the questions were human-verified.
+**Do not quote:** a rate for answer quality (none has been measured over the verified
+set), the abstention threshold as if it were validated (it is still provisional, D-071),
+or that ZoneWise is deployed (it is not).
 
 ---
 
@@ -171,21 +194,21 @@ n, and saying the questions were human-verified.
 | | |
 | --- | --- |
 | Documents indexed | **3** of 13 in `data/sources.csv` (gazette, FAQ, 1 court order). The GNCTD report to the NGT was removed on 21 Oct 2026: unreadable OCR (D-105) |
-| Pages extracted | **560** |
-| Chunks | **700** (162,436 words, 232 words a chunk average) |
-| Chunks carrying a zone tag | **227** (32.4%) |
+| Pages extracted | **528** |
+| Chunks | **653** (153,684 words, 235 words a chunk on average) |
+| Chunks carrying a zone tag | **207** (31.7%), 103 of them with a `zone_primary` |
 | Map layers | **8**, from DDA's GIS portal |
 | Eval points | **26** in `eval/points.json`; 8 named test points |
-| Eval questions | **60** drafted, **0 verified** |
-| Tests | **628 pass, 1 skipped on Windows**; 591 run with no data at all, 38 marked `needs_data` |
+| Eval questions | **60** drafted: **57 verified** (accepted), 3 rejected; 49 answerable and 8 should-abstain |
+| Tests | **693** (692 pass, 1 skipped on Windows); 655 run with no data at all, 38 marked `needs_data` |
 | Provider / model | **Groq**, `openai/gpt-oss-120b` (D-082). `LLM_PROVIDER=anthropic` still works unchanged |
-| Live answers recorded | **37** in v1 and **21** in v2, **none human-reviewed** (D-085, D-091) |
+| Live answers recorded | **37** in v1, **21** in v2 and **23** in v3 (plus the three fix-round files); the 23 v3 answers were read by a person in Phase C (D-085, D-091) |
 | First-attempt citation pass rate | **100%** in v2 (18 of 18 answers), against 14% over the same cases in v1 |
 | Tokens per live case | **3,610** mean in v2, against 5,354 in v1 |
-| Decisions recorded | **91** in `DECISIONS.md` |
+| Decisions recorded | **120** in `DECISIONS.md` |
 | API endpoints | **7** public + **4** dev-only behind `ZONEWISE_DEV=1` |
 | Metro gazetteer | **278** stations from OpenStreetMap, **14** of them interchanges also keyed under their bare name (gitignored, so a clone rebuilds it in one request) |
-| Requests logged | 727 lines in `data/logs/requests.jsonl`, all local testing |
+| Requests logged | 3,115 lines in `data/logs/requests.jsonl`, all local testing; the file is gitignored |
 
 ### Tags per topic
 
@@ -205,26 +228,14 @@ Regenerate with `uv run python scripts/04_tag_zones.py`, which rewrites
 
 ## 5. Known limitations
 
-1. **The live answers exist but nobody has read them, and that is now the single
-   biggest gap.** Two runs: 37 cases in v1 and the same 21 DEMO and agent cases again in
-   v2 after D-086 to D-090 (`reports/archive/live_answers_v1.md`, `reports/archive/live_answers_v2.md`,
-   D-085 and D-091). Three of v1's four findings are **fixed and measured**: the citation
-   retry has gone from firing on 18 of 22 map answers to **never**; agent mode, which
-   cited far worse than map mode because it had to reproduce a whole chunk id, now
-   passes 5 of 5 first time citing `[S1]`; and the agent's compound place query is
-   gone — it asks `locate_place("Chhatarpur")` and lands 3 m away. The fourth is
-   **not** fixed: **P_RIDGE still answers when it should decline**, in 60 words rather
-   than 134, still built out of clauses that do not say it. Structured output and an
-   explicit no-synthesis rule shortened the answer and did not stop it, which is the
-   clearest statement available of what a structural check cannot do.
-
-   Two new things to read, both of which need judgement rather than a rule. **v2's
-   answers are much shorter**: median 116 words → 42, median citations 2 → 1. That is
-   either rule 8 removing padding v1 could not support, or detail a user wanted.
-   And **`agent-02` may be a regression dressed as a win**: it now answers "Can I build
-   a house on the Yamuna floodplain near ITO?" by correctly quoting the no-construction
-   clause — at a point `get_zones` says is in a TOD zone, about a kilometre from the
-   floodplain. v1 abstained there.
+1. **Answer quality is read, not measured.** Three real-model runs exist (v1, v2, v3) and
+   the 23 v3 answers were read one by one in Phase C: 8 of 17 right, 4 thin, 5 wrong.
+   The faults found are listed in the README under *Known limitations of the answers*;
+   most are not fixed. What is missing is a rate over the verified questions:
+   `eval/answer_eval.py` is written and tested but has no completed run. **P_RIDGE still
+   answers when it should decline**, built out of clauses that do not say it: structured
+   output and an explicit no-synthesis rule shortened the answer and did not stop it,
+   which is the clearest statement available of what a structural check cannot do.
 2. **The abstention pre-check catches nothing.** `ABSTAIN_THRESHOLD=0.5804` on
    `dense_cosine` refuses none of the 50 answerable drafts and catches none of the 10
    should-abstain ones. That is deliberate and provisional: **no retrieval score
@@ -252,8 +263,7 @@ Regenerate with `uv run python scripts/04_tag_zones.py`, which rewrites
    sides and is **not applied**, waiting on the verified questions like everything else
    (D-086). `reports/archive/location_compare_v4.md` has the before/after at nine points.
 5. **The corpus is what it is.** 45 of the FAQ's 99 chunks are under 40 words (one Q+A is
-   one chunk); 18 chunks are under 40% alphabetic because they are norms tables; the NGT
-   report is a scan; nine drainage tables defeated table detection. Documented in
+   one chunk); 18 chunks are under 40% alphabetic because they are norms tables; nine drainage tables defeated table detection. Documented in
    `reports/chunk_audit_after.md`.
 6. **Rate limits are in-memory.** One process only — a second worker would have its own
    counters and the daily cap protecting the API bill would silently double. The
@@ -287,12 +297,13 @@ which is why limitation 4 now records a fix and its cost rather than a defect.)*
 
 ## 6. Open decisions
 
-Three, all waiting on the same thing: human-verified evaluation questions.
+Three. They waited on human-verified evaluation questions; those now exist (57), so each
+can be decided from `eval/results/20261023_004654.md`. **None has been decided.**
 
 | Open question | Current state | How it gets closed |
 | --- | --- | --- |
 | **The final abstention threshold** | `ABSTAIN_SIGNAL=dense_cosine`, `ABSTAIN_THRESHOLD=0.5804`, labelled *provisional* in `app/config.py`, `.env.example` and `eval/README.md` | `uv run python scripts\tune_abstention.py --questions eval\questions_verified.jsonl`, then put the widest-margin value in `.env` and **delete the word "provisional"** from those three files |
-| **Reranker on or off** | Off (`USE_RERANKER=0`). Lifts recall@1 0.340 → 0.460 on drafted questions, which is not evidence; demotes the correct clause on one real query | Compare `hybrid+location` against `hybrid+location+rerank` in the verified report. If the paired interval excludes 0, 2.4 s is probably worth it for a one-question interface; otherwise leave it off and say so |
+| **Reranker on or off** | Off (`USE_RERANKER=0`). On the 49 verified answerable questions it lifts recall@1 0.347 → 0.449 and recall@5 0.714 → 0.776 (the recall@5 intervals overlap); costs 2.4 s a query; demotes the correct clause on one real query | Compare `hybrid+location` against `hybrid+location+rerank` in the verified report. If the paired interval excludes 0, 2.4 s is probably worth it for a one-question interface; otherwise leave it off and say so |
 | **Whether Zone O and the Ridge should fuse four lists** | D-086 scoped expansion out for those two topics, which fixed the fuel-station miss and cost the questions whose subject *is* the place. A **four-list** variant — `dense(plain)`, `bm25(plain)`, `dense(expanded)`, `bm25(expanded)`, scoped to those two topics only — is measured and keeps both sides on all six questions tried. Not applied: six questions at two points is a finding, and it is a second embedding call for those points | Score it as a fifth configuration in `eval/run_eval.py` against `questions_verified.jsonl`, beside `hybrid+location+rerank`. The measurements are in `reports/diagnosis_fuel_station.md` § 5 |
 
 One smaller one: the model id **`claude-haiku-5-5`** in `app/config.py` is the default and
@@ -327,9 +338,10 @@ dependency order:
    question to settle is whether 42 words with one citation is better or worse than
    v1's 116 with two. Allow ~30 minutes. `uv run python scripts\live_run.py --resume`
    on the **v1** state file finishes its remaining 14 draft cases if you want them.
-7. **Verify the questions** (~2 hours) — **the step that unblocks every number.** Keep
-   ≥40: ~17 location, ~17 general, ~6 should-abstain.
-8. **Run the real evaluation** — the first quotable numbers.
+7. ~~**Verify the questions**~~ — **done** on 23 October: 57 accepted, 3 rejected.
+8. ~~**Run the real evaluation**~~ — **done** on 23 October for retrieval
+   (`eval/results/20261023_004654.md`). The answer-level run (`eval/answer_eval.py`, about two
+   days of free-tier tokens, D-117) is still to do.
 9. **Set the final abstention threshold** — and remove "provisional".
 10. **Decide on the reranker.**
 11. **Build the image** — GitHub → Actions → Image → Run workflow. The first build of
@@ -338,8 +350,10 @@ dependency order:
 13. **Deploy** — `docs/DEPLOY.md`, steps A to E, including the cost-safety checklist.
     The two values to carry from the laptop to the portal are the bundle's SAS URL and
     its SHA-256.
-14. **Make the repo public and fix the CI badge** — `OWNER/REPO` is still a placeholder.
-15. **Write the resume numbers** — only from step 8, with n and the interval.
+14. ~~**Make the repo public and fix the CI badge**~~ — **done**: the repository is public and the
+    badge points at it.
+15. **Write the resume numbers** — only from step 8, with n and the interval, and saying how
+    the questions were made (see *So: what you may quote* above).
 
 ---
 
@@ -347,10 +361,12 @@ dependency order:
 
 | You want | Read |
 | --- | --- |
+| To run it from zero | [docs/SETUP.md](SETUP.md) |
+| A map of the code and one request through it | [docs/CODE_TOUR.md](CODE_TOUR.md) |
 | How it works, with diagrams | [docs/ARCHITECTURE.md](ARCHITECTURE.md) |
 | The documents, chunks, tags, layers | [docs/DATA.md](DATA.md) |
 | Every AI-engineering concept used, explained | [docs/LEARNING_NOTES.md](LEARNING_NOTES.md) |
-| Why any given choice was made | [DECISIONS.md](../DECISIONS.md) — 113 entries |
+| Why any given choice was made | [DECISIONS.md](../DECISIONS.md) — 120 entries |
 | To demo it in 3 minutes | [docs/DEMO.md](DEMO.md) |
 | To deploy it | [docs/DEPLOY.md](DEPLOY.md) |
 | To verify evaluation questions | [eval/README.md](../eval/README.md) |

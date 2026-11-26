@@ -14,10 +14,10 @@ Run once, by the numbered scripts in `scripts/`. Nothing here happens per reques
 
 ```mermaid
 flowchart TB
-    CSV["data/sources.csv<br/>13 documents, 4 indexed"] --> CHECK
+    CSV["data/sources.csv<br/>13 documents, 3 indexed"] --> CHECK
     PDFS["data/raw/*.pdf"] --> CHECK["scripts/01_check_sources.py<br/>extract.check_row()"]
     CHECK --> EXTRACT["scripts/02_extract.py<br/>extract.extract_document()"]
-    EXTRACT --> PAGES["data/processed/pages.jsonl<br/>560 pages, raw text"]
+    EXTRACT --> PAGES["data/processed/pages.jsonl<br/>528 pages, raw text"]
 
     PAGES --> MAP["scripts/build_chapter_map.py<br/>chapter_headings()"]
     MAP --> CMAP["data/chapter_map.json<br/>19 entries, pages 640-1144"]
@@ -38,7 +38,7 @@ flowchart TB
     CHUNKS2 --> DENSE["indexing.build_dense_index()<br/>fastembed passage_embed"]
     CHUNKS2 --> SPARSE["indexing.build_bm25_index()<br/>indexing.tokenize()"]
     DENSE --> CHROMA[("data/index/chroma<br/>653 vectors, cosine")]
-    SPARSE --> PKL[("data/index/bm25.pkl<br/>11,126 tokens")]
+    SPARSE --> PKL[("data/index/bm25.pkl<br/>10,450 terms")]
 ```
 
 **The audit** (`app/audit.py`, run by `scripts/analysis/audit_chunks.py`) is not part of the

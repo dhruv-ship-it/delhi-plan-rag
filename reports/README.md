@@ -13,7 +13,8 @@ the evidence that a fix did something. They live in [archive/](archive/), so thi
 what broke, what is left. They are history and all of them stay valid as history.
 
 Chunk counts are the quickest way to date a generated report: **702 chunks** means it was
-run before the night-3 extraction fixes, **700** means after.
+run before the night-3 extraction fixes, **700** means after, and **653** means after the
+NGT report left the index (D-105), which is the corpus today.
 
 ---
 
@@ -38,7 +39,8 @@ Read these. They describe the system as it stands.
 | [diagnosis_fuel_station.md](diagnosis_fuel_station.md) | **Why clause 11.1.1 did not come back at P_ZONEO** (20 Oct 2026). Names the step responsible — query expansion — explains the mechanism, and records the fix that was then **applied** as D-086, including **what it cost**: a question whose subject *is* the place now does worse. Regenerate the tables with `uv run python scripts\analysis\diagnose_fuel_station.py`. |
 | [diagnosis_fuel_station_tables.md](diagnosis_fuel_station_tables.md) | The generated measurements behind the file above: 2 wordings x 7 configurations, all five chunks of 11.1.1, and the five demo beats before and after the fix. 700 chunks. |
 | [location_compare_v5.md](location_compare_v5.md) | Plain hybrid against location-aware search at every test point, **after D-093** (the scoped four-list fusion for Zone O and the Ridge). Opens with the check that the two questions the four-list fusion exists for keep their right clause in the top 5, then a before/after table across nine points: **2 of 9 changed**, and they are the two it is scoped to, P_ZONEO and P_RIDGE. 700 chunks. |
-| [night4_run.md](night4_run.md) | **Latest run report** (19 Oct 2026): the documentation night 3 left over, PROJECT_STATUS, the Windows helper scripts, the demo script, ruff. Its last section is the ordered manual to-do list. |
+| [cleanup_audit.md](cleanup_audit.md) | **Latest run report, and the log of the submission cleanup** (26 Nov 2026): the state before any change (tests, ruff, web build, tags, the complete v3 run), the secrets scan of the working tree and all of git history (no key found), the dead code removed and what looked unused but is not, every file moved to `scripts/analysis/` and `reports/archive/` and every reference updated, the fresh-clone walkthrough of `docs/SETUP.md` with what it found and fixed, the demo-day tooling, and the items that need Dhruv's decision. Decisions D-118 to D-120. |
+| [night4_run.md](night4_run.md) | **Run report** (19 Oct 2026): the documentation night 3 left over, PROJECT_STATUS, the Windows helper scripts, the demo script, ruff. Its last section is the ordered manual to-do list. |
 | [night3_run.md](night3_run.md) | Run report, 17-18 Oct 2026: the chunk audit, the ridge and LDA topics, the abstention signal, four-step geocoding, the Verify screen, hardening and the deploy kit. Section 4 is the manual to-do list night 4 inherits. |
 | [chunk_audit_after.md](chunk_audit_after.md) | Chunk quality, 700 chunks, **after** the five extraction fixes. Eight mechanical checks with five examples each. The file to read when judging whether chunking is good enough. |
 | [day2_queries_v3.md](day2_queries_v3.md) | The eight test queries across **all four** retrieval modes (bm25, dense, hybrid, hybrid+rerank), top 5 each, 700 chunks. The reranker counter-example is here. |

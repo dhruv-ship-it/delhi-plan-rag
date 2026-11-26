@@ -1,7 +1,6 @@
 # ZoneWise
 
-<!-- Replace OWNER/REPO once the repository is pushed and public. -->
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CI](https://github.com/dhruv-ship-it/delhi-plan-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/dhruv-ship-it/delhi-plan-rag/actions/workflows/ci.yml)
 
 **Click a point on a map of Delhi and ask what you are allowed to build there.**
 
@@ -21,11 +20,107 @@ says so instead of guessing.
 > **Not legal advice.** ZoneWise reports what the published documents say. Always check
 > the official DDA documents before acting.
 
-> **Picking this project up?** [**docs/PROJECT_STATUS.md**](docs/PROJECT_STATUS.md) is one
-> page covering what is built, what a human has actually checked and what is still open —
-> including why none of the retrieval numbers are quotable yet. Start there.
+> **Picking this project up?** [**docs/PROJECT_STATUS.md**](docs/PROJECT_STATUS.md) covers
+> what is built, what a human has actually checked and what is still open. Start there.
 > **Showing it to someone?** [**docs/DEMO.md**](docs/DEMO.md) is a three-minute script
 > with the observed clause ids at each point.
+
+---
+
+## Start here
+
+*For a first-time reader: the professor, a teammate, or you in three weeks.*
+
+### What it is
+
+ZoneWise answers questions about Delhi's Master Plan 2047 for a **specific place**: you click a point on a map, ask what you may build there, and it finds the planning zones that contain the point, searches only the clauses that can apply, and answers with a citation for every sentence, or says it cannot answer.
+It is written from scratch in Python (FastAPI) and React with no RAG or agent framework: the chunking, the hybrid search, the answer checking and the agent loop are all in this repository, so every step can be read and tested.
+It is both a course project and a working application: [docs/SETUP.md](docs/SETUP.md) gets it running on a laptop, and [docs/DEMO.md](docs/DEMO.md) is a three-minute demo script.
+
+### Why it is a GenAI project
+
+| GenAI technique | What it does here | Where to read it |
+| --- | --- | --- |
+| **LLM answers grounded in retrieved text (RAG)** | A language model (Groq's `openai/gpt-oss-120b`; Anthropic's Claude also works) writes the answer, but only from the six clauses retrieval hands it, each numbered as a source. It is told that source text is data and never an instruction | `app/answer.py`: `answer_point`, `build_user_message`, `SYSTEM_PROMPT` |
+| **Embeddings and hybrid retrieval** | Every clause is embedded (`BAAI/bge-small-en-v1.5`) into a Chroma vector store; BM25 handles exact strings such as `4.2.1` or `2000 sqm`; the two rankings are fused with reciprocal rank fusion (k = 60). An optional cross-encoder reranker is off by default | `app/indexing.py`, `app/retrieval.py`, `app/rerank.py` |
+| **Location-aware retrieval** (this project's own idea) | The clicked point is looked up in DDA's GIS layers first; the zones found exclude clauses that belong to other zones, add the zone's words to the query, and boost clauses about the zone | `app/spatial.py`, `app/location.py` |
+| **A tool-calling agent** | For a question that names a place in words, the model chooses between three tools (`locate_place`, `get_zones`, `search_clauses`) and may cite only clauses its own search returned | `app/agent.py` |
+| **Structured JSON output** | The model must reply with one JSON object, a list of sentences each carrying its citations. Code parses and validates it, retries once with the faults named, then refuses | `app/answer.py`: `parse_answer_object`, `structural_problems` |
+| **An LLM claim checker** | A second model call is shown each sentence next to only the clause it cites and asked whether the clause says it; a sentence judged `unsupported` is dropped (`SUPPORT_CHECK=enforce`) | `app/answer.py`: `run_support_check`, `enforce_support` |
+| **Abstention** | Distinct, named reasons to decline instead of guessing; two of them (outside Delhi, retrieval too weak) are decided before the model is called at all | `app/answer.py`: `is_weak`, `_abstain` |
+| **Evaluation** | recall@k and MRR with bootstrap confidence intervals over 57 human-verified questions | `eval/`, [results below](#evaluation) |
+
+[docs/CODE_TOUR.md](docs/CODE_TOUR.md) follows one request through all of this, file by file.
+
+### Quick start
+
+Full instructions, with the time each step takes and a troubleshooting table, are in **[docs/SETUP.md](docs/SETUP.md)**. In short, on Windows, with [Git](https://git-scm.com), [uv](https://docs.astral.sh/uv/), Node 18+ and a free [Groq key](https://console.groq.com/keys):
+
+```powershell
+git clone https://github.com/dhruv-ship-it/delhi-plan-rag.git
+cd delhi-plan-rag
+uv sync
+Copy-Item .env.example .env              # then set LLM_PROVIDER=groq and GROQ_API_KEY=gsk_...
+uv run python scripts/download_sources.py          # the source PDFs (SETUP.md explains the manual ones)
+powershell -ExecutionPolicy Bypass -File scripts\rebuild_all.ps1     # builds the index, 5 to 10 minutes
+cd web; npm ci; npm run build; cd ..
+uv run python scripts/serve.py           # then open http://localhost:8000
+```
+
+The search index, the chunks and the map layers are generated on your machine, not committed, so the build step is not optional. Without a key the app still runs in *search-only mode* (map, zone lookup and clause search; a question returns the clauses to read instead of a written answer). Before showing it to anyone, run `uv run python scripts/preflight.py`.
+
+### Project structure
+
+| Folder | What is in it |
+| --- | --- |
+| `app/` | The Python package: config, the LLM wrapper, PDF extraction, chunking, zone tagging, indexing, retrieval, reranking, location logic, spatial lookup, geocoding, answering, the agent, the HTTP API, and the setup helpers `download` and `preflight` |
+| `scripts/` | The numbered pipeline scripts (`00_` to `09_`, run in order), `serve.py`, `preflight.py`, `download_sources.py`, the Windows helpers `rebuild_all.ps1`, `dev.ps1`, `check.ps1`, and a few tools |
+| `scripts/analysis/` | One-off analysis and diagnosis scripts that are not part of the pipeline, the app or the evaluation |
+| `web/` | The React + Vite frontend: the map, zone chips, answer panel, clause drawer |
+| `tests/` | 693 pytest tests; none needs an API key or an outside network |
+| `eval/` | The evaluation: verified questions, metrics, the runner, and its results |
+| `data/` | `sources.csv` (every document), small committed files, and gitignored folders the pipeline fills: `raw/`, `processed/`, `index/`, `layers/dda/`, `gazetteer/`, `logs/` |
+| `docs/` | The documentation listed below |
+| `reports/` | Run reports written for a human to read; `reports/README.md` says which are current, and `reports/archive/` keeps the superseded ones |
+| `DECISIONS.md` | Every design choice, numbered, with what was rejected and why (120 entries) |
+
+### Documentation
+
+| Read | For |
+| --- | --- |
+| [docs/SETUP.md](docs/SETUP.md) | Getting it running from zero, with troubleshooting |
+| [docs/DEMO.md](docs/DEMO.md) | The three-minute demo script, and the demo-day checklist |
+| [docs/CODE_TOUR.md](docs/CODE_TOUR.md) | A two-page map of the code: where each part lives and how one request flows |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it works, stage by stage, with a diagram for each |
+| [docs/DATA.md](docs/DATA.md) | The documents, the chunks, the tags and the map layers |
+| [docs/LEARNING_NOTES.md](docs/LEARNING_NOTES.md) | Every AI-engineering concept the project uses, explained |
+| [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | What is built, what a human has checked, what is open |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | The Azure deployment runbook (planned, not yet carried out) |
+| [eval/README.md](eval/README.md) | How the evaluation works and how questions are verified |
+| [DECISIONS.md](DECISIONS.md) | Why each choice was made |
+| [reports/README.md](reports/README.md) | Which run reports are current |
+
+### Team
+
+| Name | Role |
+| --- | --- |
+| `<Name 1>` | |
+| `<Name 2>` | |
+| `<Name 3>` | |
+
+### Limitations
+
+- **The evaluation is small.** 49 answerable questions and 8 that should be refused, so the confidence intervals are wide; see [Evaluation](#evaluation).
+- **Written answers are not yet scored.** Retrieval is measured; whether a cited clause really supports the sentence citing it is checked by a second model call, which is evidence and not proof. A human read of 17 answers found 8 right, 4 thin and 5 wrong ([Known limitations of the answers](#known-limitations-of-the-answers)).
+- **Three documents are indexed** (the Master Plan gazette, the DDA's FAQ on it, one High Court order). Six DDA explainer pamphlets are scans with no text layer and are not indexed.
+- **English only.** A question asked in Hindi is not supported.
+- **Zone boundaries are approximate**: they come from DDA's web GIS service, not a survey, and one planning zone (the Walled City) is missing from DDA's layer.
+- **The abstention threshold is provisional**, and no single retrieval score separates the unanswerable questions cleanly.
+- **The Azure deployment is planned, not done**: the container image has never been built, and nothing has been deployed.
+
+### Not legal advice
+
+ZoneWise reports what the published documents say, with the clause and page behind every sentence. Read the clause, and check with DDA before acting on any of it.
 
 ---
 
@@ -49,7 +144,7 @@ says so instead of guessing.
 - **Citations on every sentence,** validated in code. A marker that names a source that
   was never supplied, or a sentence with no marker, is rejected and retried once; if the
   second attempt also fails the answer is thrown away.
-- **Abstention as a first-class outcome,** with four distinct reasons. Two of them never
+- **Abstention as a first-class outcome,** with several distinct reasons. Two of them never
   reach the model at all, and the pre-check reads a raw retrieval score rather than the
   fused one — a fused score only encodes rank position, so it is the same whatever was
   asked.
@@ -75,13 +170,13 @@ says so instead of guessing.
 flowchart TB
     subgraph Indexing["Indexing, run once (scripts/)"]
         PDF["Source PDFs<br/>data/raw/"] --> EX["02_extract<br/>app/extract.py"]
-        EX --> PAGES["pages.jsonl<br/>560 pages"]
+        EX --> PAGES["pages.jsonl<br/>528 pages"]
         PAGES --> CH["03_chunk<br/>app/cleaning.py<br/>app/chunking.py"]
         CH --> CHUNKS["chunks.jsonl<br/>653 chunks"]
         CHUNKS --> TAG["04_tag_zones<br/>app/tagging.py"]
         TAG --> IDX["05_build_index<br/>app/indexing.py"]
         IDX --> CHROMA[("Chroma<br/>653 vectors")]
-        IDX --> BM25[("BM25<br/>11,126 tokens")]
+        IDX --> BM25[("BM25<br/>10,450 terms")]
         GIS["DDA GIS<br/>gis.dda.org.in"] --> FETCH["06_fetch_layers"]
         FETCH --> LAYERS[("8 GeoJSON layers")]
     end
@@ -95,7 +190,7 @@ flowchart TB
         CHROMA -.-> RET
         BM25 -.-> RET
         RET --> ANS["answer_point<br/>app/answer.py"]
-        ANS --> LLM["Claude<br/>app/llm.py"]
+        ANS --> LLM["LLM: Groq or Claude<br/>app/llm.py"]
         LLM --> VAL{"every sentence<br/>cited?"}
         VAL -->|yes| OUT(["Cited answer"])
         VAL -->|"no, twice"| ABS(["Abstain"])
@@ -122,7 +217,7 @@ uv run python scripts/05_build_index.py        # Chroma + BM25                 (
 uv run python scripts/06_fetch_layers.py       # DDA map layers, needs network (~25 s)
 uv run python scripts/07_test_points.py        # six test points + preview map
 uv run python scripts/08_eval_points.py        # eval/points.json
-uv run python scripts/09_draft_questions.py    # eval/questions_draft.jsonl
+uv run python scripts/09_draft_questions.py    # OVERWRITES eval/questions_draft.jsonl; not part of a rebuild
 ```
 
 `03` must run before `04`, and both before `05`. The first run of `05` downloads about
@@ -184,15 +279,17 @@ what was fetched and when.
 frontend. No API key is needed for search; one is needed for written answers.
 
 ```powershell
-git clone <this repo>
+git clone https://github.com/dhruv-ship-it/delhi-plan-rag.git
 cd delhi-plan-rag
 uv sync
 
 Copy-Item .env.example .env        # then put a real key in it when you have one
 ```
 
-Put the source PDFs in `data/raw/` named `<doc_id>.pdf` (see `data/sources.csv`), then
-run the indexing pipeline above.
+Fetch the source PDFs into `data/raw/` (named `<doc_id>.pdf`, see `data/sources.csv`) with
+`uv run python scripts/download_sources.py`, which prints the exact manual steps for the one
+that is a web page, then run the indexing pipeline above, or `scripts\rebuild_all.ps1` which
+runs it in order. [docs/SETUP.md](docs/SETUP.md) walks through all of it.
 
 **Start the backend:**
 
@@ -219,6 +316,9 @@ uv run python scripts/serve.py
 # http://localhost:8000
 ```
 
+Before a demo, `uv run python scripts/preflight.py` checks the files, the key, the index, the
+port, free disk and memory, and prints the fix for anything that is wrong.
+
 **Without an API key** the app runs in search-only mode: the map, the zone lookup and
 clause search all work, and a question returns the clauses to read rather than a written
 answer.
@@ -234,8 +334,8 @@ uv run python scripts/show_chunk.py MPD47_GAZETTE_EN:4.2.1:0
 **Tests:**
 
 ```powershell
-uv run pytest                      # 629
-uv run pytest -m "not needs_data"  # 591, the ones needing no built data
+uv run pytest                      # 693
+uv run pytest -m "not needs_data"  # 655, the ones needing no built data
 ```
 
 **Lint:**
@@ -395,37 +495,37 @@ provider has no usable key.
 
 ## Evaluation
 
-**Results pending a verified question set.** No retrieval numbers are published here
-yet, and that is deliberate.
+**Retrieval was scored on 23 October 2026 against 57 questions that a person verified**, with `eval/run_eval.py`; the full report is [eval/results/20261023_004654.md](eval/results/20261023_004654.md). The set has 49 answerable questions (25 with a clicked point, 24 without) and 8 that should be refused. Each is judged on whether the right clause is in the top 1, 3 or 5 results (recall@k) and by mean reciprocal rank (MRR), with a bootstrap 95% confidence interval over 1,000 resamples of the questions. No LLM is called to compute any of it.
 
-The harness is built and runs: four configurations (dense, BM25, hybrid,
-hybrid+location) scored on recall@1/3/5 and MRR, with bootstrap 95% confidence intervals
-and a paired comparison of hybrid+location against hybrid. There is also a sweep that
-asks whether the top retrieval score alone can decide when to refuse a question.
+| configuration | n | recall@1 | recall@3 | recall@5 (95% CI) | MRR |
+| --- | --- | --- | --- | --- | --- |
+| dense (embeddings only) | 49 | 0.265 | 0.408 | 0.612 [0.489, 0.755] | 0.379 |
+| BM25 (keywords only) | 49 | 0.204 | 0.429 | 0.490 [0.347, 0.633] | 0.311 |
+| hybrid (fused) | 49 | 0.286 | 0.490 | 0.551 [0.408, 0.694] | 0.389 |
+| **hybrid + location** | 49 | 0.347 | 0.592 | 0.714 [0.592, 0.837] | 0.486 |
+| hybrid + location + rerank | 49 | 0.449 | 0.714 | 0.776 [0.653, 0.878] | 0.574 |
 
-What is missing is questions a person has checked. The 60 in
-`eval/questions_draft.jsonl` were drafted by Claude Code from the same chunks the
-retriever searches, so scoring against them measures how well the retriever agrees with
-its own author. Two guards are enforced in code — no run of four or more consecutive
-words copied from an expected chunk, and no location question naming its own zone — but
-guards are not verification. `eval/run_eval.py` therefore scores only questions marked
-`verified: true`, and a dry run is written to a file prefixed `DRYRUN_` with a banner
-saying the numbers are not results.
+How to read it, honestly:
 
-**There is now a screen for the verifying.** Start the backend with `ZONEWISE_DEV=1`,
-open the web app, and a **Verify** tab appears: one question at a time with its expected
-clause in full, the point on a small map, the current top 5 clickable to mark expected or
-acceptable, a live warning if the rewrite copies four consecutive words from its own
-answer, and A / E / R / S plus arrow keys so a pass takes a couple of minutes rather than
-a context switch. [eval/README.md](eval/README.md) has the exact steps, how many
-questions to keep in each category, and worked examples of a good rewrite against a bad
-one.
+- **The location step helps on the questions it is meant for.** On the 25 questions that carry a point, hybrid + location minus plain hybrid is **+0.320** in recall@5, with a paired 95% interval of **[+0.120, +0.520]**, which excludes zero. On recall@1 (+0.120) and recall@3 (+0.200) the intervals include zero, so 25 questions are too few to say.
+- **Plain hybrid did not beat dense alone on this set.** Their intervals overlap almost entirely; fusing the two is not shown to help here, and the project's claim rests on the location step, not on fusion.
+- **The reranker looks better and costs 2.4 s a query** (0.031 s without). Its recall@5 interval overlaps the one above it, so whether it is worth the time is still an open decision (it stays off).
+- **No retrieval score separates unanswerable questions from answerable ones cleanly.** The sweep in the report shows heavy overlap: a cut-off of 0.6769 on the dense cosine catches 62% of the 8 should-abstain questions but wrongly refuses 16% of the answerable ones. The configured abstention threshold stays provisional (D-071) and is a cost guard, not a correctness guard.
+- **The set is small and its origin matters.** The questions were drafted by an AI (Claude Code) from the same chunks the retriever searches, then each was checked by a person in the Verify screen: 57 accepted, 3 rejected. Verification reduces the risk that the questions flatter the retriever; it does not remove it, and 49 questions give wide intervals. Quote the interval and `n` with any number.
+- **Written answers are not yet scored.** `eval/answer_eval.py` (D-116, D-117) scores the answering layer against the same labels, with Wilson intervals, but no completed run is recorded in the repository; its outputs are not part of this table. What exists today for answer quality is a human reading of 17 real answers ([Known limitations of the answers](#known-limitations-of-the-answers)).
+
+```powershell
+uv run python eval/run_eval.py          # retrieval, no API key, no network; writes eval/results/<timestamp>.md
+```
+
+**Verifying questions** is done in a dev-only **Verify** tab (start the backend with `ZONEWISE_DEV=1`): one question at a time with its expected clause in full, the point on a small map, the current top 5 clickable to mark expected or acceptable, a live warning if the rewrite copies four consecutive words from its own answer, and keyboard shortcuts. [eval/README.md](eval/README.md) has the exact steps.
 
 ---
 
 ## Limitations
 
-- **No published evaluation numbers yet**, for the reason above.
+- **The evaluation is small**: 49 answerable questions, so the intervals are wide (see
+  [Evaluation](#evaluation)).
 - **Six DDA explainer PDFs are not indexed.** They are scanned images with no text
   layer; OCR is a separate decision that has not been taken.
 - **One NGT order could not be downloaded** — the source URL 404s. It is listed in
@@ -456,7 +556,8 @@ one.
   construction is prohibited" out of clauses none of which says it, and passes every
   check there is (D-085, D-088).
 - **Retrieval is evaluated, answers are not.** Whether a cited clause really supports
-  the sentence citing it is not yet measured.
+  the sentence citing it is checked by a second model call and read by hand for 17
+  answers, but not yet scored over the verified questions (`eval/answer_eval.py`).
 - **The metro station gazetteer is not in this repository.** `scripts/build_gazetteer.py`
   builds it in one Overpass request; until it is run, geocoding uses Nominatim for every
   query, which works (D-074).
@@ -516,6 +617,10 @@ not fixed; they are known.
 
 ## Deploying it
 
+> **Status: planned, not carried out.** The target is Azure App Service for Containers. The
+> image has never been built and nothing is deployed; everything below is the runbook for
+> doing it.
+
 One container: FastAPI serves the API and the built frontend on one port, with the
 embedding model's weights baked into the image. No database, no second service.
 
@@ -555,47 +660,21 @@ deployment without one is a working map, zone lookup and clause search.
 
 A runner has no `data/` — the PDFs are 109 MB, the indexes are generated, and the DDA
 layers have no stated licence — so the 38 tests that need them are marked `needs_data`
-and CI runs `pytest -m "not needs_data"`. **591 of the 629 tests run with no data at
+and CI runs `pytest -m "not needs_data"`. **655 of the 693 tests run with no data at
 all**, which was proved by moving the data aside and running them, not by reasoning about
 it. A second CI step asserts the marked set is non-empty, so a marker going missing is a
 named failure rather than a surprise.
 
 ```powershell
-uv run pytest                      # all 629, needs the built data
-uv run pytest -m "not needs_data"  # the 591 CI runs
+uv run pytest                      # all 693, needs the built data
+uv run pytest -m "not needs_data"  # the 655 CI runs
 ```
 
-## Project structure
+## Where things live
 
-```
-app/            the Python package: config, llm, extract, cleaning, chunking, tagging,
-                indexing, retrieval, rerank, location, spatial, geocode, answer, agent,
-                api, audit, dev_eval
-scripts/        numbered pipeline scripts (00_ .. 09_), run in order, plus search.py,
-                show_chunk.py, serve.py, tune_abstention.py, build_gazetteer.py,
-                summarize_logs.py, live_run.py, and the three Windows helpers
-                rebuild_all.ps1 / dev.ps1 / check.ps1
-scripts/analysis/  one-off analysis and diagnosis scripts (chunk audit, geocoding
-                check, retrieval comparisons, citation-failure classifier)
-data/
-  sources.csv       every document, with URL, date and authority rank
-  raw/              source PDFs                                   (not committed)
-  processed/        pages.jsonl, chunks.jsonl, reports            (not committed)
-  index/            Chroma, BM25, model weights, geocode cache    (not committed)
-  layers/           manifest.json (committed); dda/ holds the GeoJSON (not committed)
-  gazetteer/        metro_stations.json from OpenStreetMap        (not committed)
-  logs/             requests.jsonl                                (not committed)
-  chapter_map.json, zone_sections.json, test_points.json          (committed)
-eval/           points.json, questions_draft.jsonl, questions_verified.jsonl,
-                metrics.py, run_eval.py, results/, README.md
-reports/        run reports and generated reports; README.md says which are current
-docs/           PROJECT_STATUS.md, ARCHITECTURE.md, DATA.md, LEARNING_NOTES.md,
-                DEMO.md, DEPLOY.md
-web/            the React + Vite frontend
-tests/          629 pytest tests (591 of them need no data)
-Dockerfile      two stages: node builds the frontend, python serves everything
-DECISIONS.md    every design choice, numbered, with the alternatives rejected
-```
+See the *Project structure* table under *Start here* above. In one line: `app/` is the
+logic, `scripts/` runs it, `web/` is the interface, `tests/` proves it, `eval/` measures it, and
+`data/` holds the documents and everything generated from them.
 
 ## Tech stack
 
@@ -608,11 +687,11 @@ DECISIONS.md    every design choice, numbered, with the alternatives rejected
 | Vector store | Chroma, local and persistent | no server to run |
 | Fusion | reciprocal rank fusion, k = 60 | combines rank orders, which are comparable; scores are not |
 | Geo | GeoPandas, Shapely, pyproj | areas in EPSG:32643, stored as EPSG:4326 |
-| LLM | Anthropic API, through one wrapper | one door, so a fake client can stand in for tests |
+| LLM | Groq (`openai/gpt-oss-120b`, free tier) or the Anthropic API, through one wrapper | one door, so a fake client can stand in for tests |
 | API | FastAPI | typed request bodies and generated docs |
 | Frontend | React + Vite + react-leaflet | plain JavaScript, six dependencies, no UI framework |
 | Lint | ruff, with F, E9 and I only | catches real errors and import order; no reformatting |
-| Tests | pytest | 629, all with fixtures written in the test; no key, no network |
+| Tests | pytest | 693, all with fixtures written in the test; no key, no outside network |
 
 No RAG or agent framework is used. The chunking, the hybrid search, the fusion, the
 citation validation and the agent loop are all written here, so every step is visible

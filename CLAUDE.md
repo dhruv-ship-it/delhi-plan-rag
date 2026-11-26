@@ -41,7 +41,7 @@ The developer is learning AI engineering. Architecture decisions are made by the
   runbook.
 - CI: .github/workflows/ci.yml. Two jobs: ruff + `uv run pytest -m "not needs_data"`,
   and the web build. The 38 tests needing built data are marked `needs_data` (D-078);
-  591 of the 629 run on a clean clone.
+  655 of the 693 run on a clean clone.
 - Lint: ruff, a dev dependency, configured in pyproject.toml with F, E9 and I only.
   `uv run ruff check .` must be clean. We do **not** run `ruff format` (D-080).
 - Not allowed: LangChain, LlamaIndex, Haystack or any other RAG/agent framework; MongoDB; Express; any new dependency without asking first. `openai` is allowed, and only as the client for Groq's OpenAI-compatible API.
@@ -72,11 +72,12 @@ The developer is learning AI engineering. Architecture decisions are made by the
 - data/logs/         requests.jsonl, one line per API request (not committed)
 - eval/       points.json, questions_draft.jsonl, questions_verified.jsonl (Dhruv's
               verified set, committed, written only by the Verify screen), metrics.py,
-              run_eval.py, remap_log.json, results/, README.md
+              run_eval.py, answer_eval.py, remap_log.json, results/, README.md
 - reports/    run reports written for a human to read (committed); README.md says which
               are current and which are superseded; reports/archive/ holds the superseded
               ones, kept for the record
-- docs/       SETUP.md, ARCHITECTURE.md, DATA.md, LEARNING_NOTES.md, DEPLOY.md, DEMO.md,
+- docs/       SETUP.md, CODE_TOUR.md, ARCHITECTURE.md, DATA.md, LEARNING_NOTES.md,
+              DEPLOY.md, DEMO.md,
               PROJECT_STATUS.md (committed)
 - web/        React + Vite frontend; src/components/ holds the UI pieces
               (MapView, ZoneChips, AnswerPanel, ClauseDrawer, ToolTrace, Legend,

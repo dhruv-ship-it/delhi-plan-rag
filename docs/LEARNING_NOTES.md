@@ -13,7 +13,7 @@ clause numbers like 4.2.1 are exact strings that embeddings blur" is not.
 
 ## 1. Chunking
 
-**What it is.** A language model cannot read 560 pages for every question, and a search
+**What it is.** A language model cannot read 528 pages for every question, and a search
 index cannot usefully return "the whole gazette". So the documents are cut into pieces —
 chunks — of a few hundred words each, and search returns the handful most likely to
 answer the question. The hard part is deciding where to cut. Cut in the wrong place and

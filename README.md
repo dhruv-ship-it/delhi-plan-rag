@@ -104,9 +104,9 @@ The search index, the chunks and the map layers are generated on your machine, n
 
 | Name | Role |
 | --- | --- |
-| `<Name 1>` | |
-| `<Name 2>` | |
-| `<Name 3>` | |
+| `Dhruv Ranjan` | |
+| `Ishant Singh` | |
+| `Aviral Jain` | |
 
 ### Limitations
 

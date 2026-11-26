@@ -331,3 +331,65 @@ happened are gone; "no quotable numbers" became "what you may quote, and what no
 numbers, the first known limitation, the open decisions (the reranker row now cites the verified
 numbers), the manual to-do list (verify and evaluate marked done) and the document index.
 `reports/README.md` lists this audit as the latest report.
+
+### Task 8: final check
+
+Run on the final tree, 26 November 2026:
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest` | **692 passed, 1 skipped** (693 tests; the skip is the Windows one) |
+| `uv run ruff check .` | `All checks passed!` |
+| `npm run build` | succeeds; the asset hashes match the fresh clone's build |
+| `uv run python scripts/preflight.py` (with the one Groq ping) | **10 passed, 1 warning, 0 failed: READY for the demo.** The ping replied `ZoneWise online` in 1.9 s (78 tokens in, 22 out). The warning is free space on `C:` (1.3 GB) |
+| `serve.py`, `GET /api/health` | `status: ok`, 653 chunks, 7 layers, `llm_available: true`, `groq` / `openai/gpt-oss-120b`, no startup errors, `dev_mode: false` |
+| `serve.py`, `POST /api/search` at P_TOD | 5 results from chapter 4.2, the same five clauses as DEMO beat 1 (ranks 4 and 5 swapped, which is plausible: that beat was observed before the corpus changed in D-105); zones `D`, TOD; expanded query as the demo describes |
+
+Network use in the whole session: one failed download attempt (`MPD47_FAQ` from dda.gov.in, TLS
+verification failure), one Groq ping. Everything else, including every `uv sync` and `npm ci`,
+ran from local caches. **Nothing was pushed.**
+
+---
+
+## Needs a decision or an action from Dhruv
+
+1. **Your Groq key appeared in this session's tool output.** A command I ran to list `.env`
+   variable names missed an indented line and printed it. The key is not in git (the secrets
+   scan is clean) and was written nowhere. If the session transcript is stored or shared,
+   rotate the key at <https://console.groq.com/keys>.
+2. **The `C:` drive is almost full and Windows was short of memory.** `C:` had about 70 MB free
+   at its worst (1.3 GB at the last check) and 1 GB of free memory, which failed 28 tests with
+   ONNX `bad allocation` in one run. On demo day this makes the model fail to load. Free several
+   GB on `C:` and close other programs; `scripts/preflight.py` now checks both.
+3. **Nothing has been pushed.** The 8 commits and the `submission-v1` tag are local. Until you
+   push (`git push origin main`, `git push origin submission-v1`), a clone from GitHub does not
+   contain `docs/SETUP.md`, `download_sources.py` or `preflight.py`, so the README's quick start
+   would not work for the professor.
+4. **`dda.gov.in` fails Python's TLS check on this laptop** (`unable to get local issuer
+   certificate`). The download script therefore cannot fetch the gazette, the FAQ or the land-use
+   plan here; SETUP says to download them in a browser. A `--insecure` flag would make it work
+   and weaken the check; I did not add one (D-119). The real success path against dda.gov.in has
+   not been seen.
+5. **`01_check_sources.py` requires the land-use plan** (`include=reference`, never indexed) and
+   `rebuild_all.ps1` stops there. I made the download script fetch it rather than change the
+   check. If you would rather the check treated `reference` as optional, that is a one-line
+   change to `app/extract.py: check_row`, but it alters a pipeline check, so it is yours to make.
+6. **Demo-fallback screenshots do not exist.** The Demo day section relies on them as the last
+   fallback; capture them with the server running and keep them outside the repository (or in
+   `docs/screenshots/` if you want them committed).
+7. **Fill in the Team section** of `README.md` (`<Name 1>`, `<Name 2>`, `<Name 3>`).
+8. **Three untracked files in `eval/results/`** were left alone: `DRYRUN_answers_20261023_010035.json`,
+   `.md` and `answer_eval_state.json`, the output of an unfinished answer-level evaluation. Commit
+   them, delete them, or finish the run; the docs say no completed answer-level run is recorded.
+9. **A leftover folder, `D:\zw_tmp`,** holds only an empty pytest directory and a uv lock file.
+   A safety check refused my attempt to delete it; remove it by hand.
+10. **Decisions still open, unchanged by this cleanup:** the final abstention threshold (still the
+    provisional 0.5804), the reranker (off), and the four-list fusion for Zone O and the Ridge.
+    They can now be decided from `eval/results/20261023_004654.md`.
+11. **Not verified:** `05_build_index` and `06_fetch_layers` in a fresh clone (a model download and
+    a DDA download), `uv sync` and `npm ci` against the real registries, the `git clone` of the
+    GitHub URL, macOS and Linux, and the Docker image (never built).
+12. **Left in place, listed for completeness:** `scripts/show_page.py` (referenced by nothing; a
+    small page inspector), `scripts/analysis/compare_plan_versions.py` (needs a document that is no
+    longer indexed, so it exits with its own message), and the four test-only helpers listed under
+    Task 3.

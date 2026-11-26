@@ -100,14 +100,6 @@ MODEL_ABSTAINED = "model_abstained"
 #: The claim check, in `enforce` mode, left nothing worth showing. See D-096.
 UNSUPPORTED_CLAIMS = "unsupported_claims"
 
-ABSTAIN_REASONS = (
-    OUTSIDE_DELHI,
-    WEAK_RETRIEVAL,
-    CITATION_CHECK_FAILED,
-    MODEL_ABSTAINED,
-    UNSUPPORTED_CLAIMS,
-)
-
 #: What a model that ignored the JSON contract may still say when it declines. Kept as
 #: a fallback because a refusal is the one reply worth honouring even when it arrives in
 #: the wrong shape (D-088).

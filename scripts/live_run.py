@@ -90,16 +90,9 @@ COMPARE_PATHS: list[Path] = []
 #: paragraph. Set from `--changes`, because the script cannot know and must not guess.
 CHANGES = ""
 
-#: Which case groups to run. "a" is the DEMO questions, "b" agent mode, "c" the drafts,
-#: "d" the two location-note probes (D-094).
-GROUP_LETTERS = {
-    "a": "a. docs/DEMO.md, map mode",
-    "b": "b. agent mode, a place named in words",
-    "d": "d. probes for the location note",
-}
-
 #: The group label the probes are filed under. Its first letter is what `--groups d`
-#: matches, the same way the other groups work.
+#: matches, the same way the other groups work: "a" is the DEMO questions, "b" agent
+#: mode, "c" the drafts, "d" the two location-note probes (D-094).
 PROBE_GROUP = "d. probes for the location note"
 
 #: The most LLM calls one run may make, whatever the token budget says.

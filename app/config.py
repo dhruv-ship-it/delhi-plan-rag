@@ -199,10 +199,10 @@ DEFAULT_SUPPORT_CHECK = SUPPORT_ENFORCE
 #: retrieval failure. The final value comes from the same sweep over
 #: `eval/questions_verified.jsonl`. See D-071.
 DEFAULT_ABSTAIN_THRESHOLD = 0.5804
-#: The provisional cut-off for `RERANK_SCORE`, measured the same way. Cross-encoder
-#: scores run from about -11 to +11, so a threshold for one signal is meaningless for
-#: the other and `ABSTAIN_THRESHOLD` must be set whenever `ABSTAIN_SIGNAL` changes.
-PROVISIONAL_RERANK_THRESHOLD = -10.2377
+#: Cross-encoder scores run from about -11 to +11 and cosine similarities from 0 to 1, so
+#: a threshold for one signal is meaningless for the other: `ABSTAIN_THRESHOLD` must be
+#: set whenever `ABSTAIN_SIGNAL` changes. The provisional value for `rerank_score` is
+#: -10.2377, recorded in `.env.example`.
 
 
 @dataclass(frozen=True)

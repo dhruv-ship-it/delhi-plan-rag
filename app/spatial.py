@@ -43,19 +43,6 @@ CORE_LAYERS = (
 EXTRA_LAYERS = ("yamuna_river",)
 ALL_LAYERS = CORE_LAYERS + EXTRA_LAYERS
 
-#: The keys `get_zones` returns for a point inside Delhi.
-ZONE_KEYS = (
-    "inside_delhi",
-    "planning_zone",
-    "tod",
-    "hdc",
-    "land_pooling",
-    "land_pooling_zone",
-    "zone_o",
-    "regional_park",
-    "lda",
-)
-
 
 class LayersMissing(RuntimeError):
     """Raised when the GeoJSON layers have not been downloaded yet."""

@@ -72,3 +72,53 @@ evaluation questions are unverified and publish no retrieval numbers, but commit
   swap files.
 
 (Later tasks append below.)
+
+### Task 3: dead code
+
+Method: every top-level function, class, module-level constant and public method in
+`app/` and `scripts/` (915 definitions) was checked twice for references in `app/`,
+`scripts/`, `tests/`, `eval/` and `web/src`: once by whole-word text match, once by
+Python `ast` so a name that only appears in a comment, docstring or string does not count
+as used.
+
+**Deleted (5 constants, each with zero references anywhere; no behaviour change):**
+
+| Where | What | Why it was dead |
+| --- | --- | --- |
+| `app/answer.py` | `ABSTAIN_REASONS` | A tuple of the five reason strings; nothing iterated it. The five constants it listed stay |
+| `app/config.py` | `PROVISIONAL_RERANK_THRESHOLD` | The value (-10.2377) is recorded in `.env.example`; the scale warning was kept as a comment above the abstention settings |
+| `app/spatial.py` | `ZONE_KEYS` | A list of the keys `get_zones` returns; never read |
+| `scripts/09_draft_questions.py` | `NGT` | The NGT report left the index in D-105; no question uses it |
+| `scripts/live_run.py` | `GROUP_LETTERS` | A stale duplicate of the group labels that are written as literals further down the same file; its explanation of the group letters was folded into the `PROBE_GROUP` comment |
+
+**Kept, and why (these look unused but are not):**
+
+- `app/indexing.py: embed_query` has no caller in Python, but the Dockerfile runs
+  `from app.indexing import embed_query; embed_query('warmup')` at build time and
+  `tests/test_deploy_files.py` pins it.
+- Eight functions in `app/api.py` have no direct caller: `add_security_headers`,
+  `validation_message`, `health`, `search_endpoint`, `agent` and the four `dev_*`
+  handlers. They are registered by FastAPI decorators (route, middleware, exception
+  handler), so the framework calls them.
+
+**Listed, not deleted (used only by tests; deleting would change the test suite):**
+
+- `app/data_bootstrap.py: data_present` (6 test references)
+- `app/llm.py: tool_use_response` (34 test references; the helper that builds a scripted
+  tool-call reply for `FakeLLM`)
+- `app/llm.py: FakeLLM.call_count`, `FakeLLM.last_prompt` (10 test references each)
+- `app/rerank.py: supported_models` (3 test references)
+
+**Nothing found for:** stale TODO / FIXME / XXX / HACK markers (0), commented-out code
+(0 in Python, 0 in `web/src`), `breakpoint()` / `pdb` / `console.log` (0), hard-coded
+absolute paths (0).
+
+**Debug prints:** `print()` appears in exactly one module under `app/`: `app/llm.py`, in
+`check_groq()` and `check_anthropic()`. That is the `uv run python -m app.llm` connection
+check documented in the README, so it is a feature, not leftover debugging.
+
+**Personal details:** no email address, phone number or machine path in code. The name
+"Dhruv" appears in three code comments and in the GitHub owner name `dhruv-ship-it`
+(which is already public through the repository URL and the commit author). Left as is.
+
+**Frontend:** all five dependencies are used; no component is unreferenced.

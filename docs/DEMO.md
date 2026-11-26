@@ -7,6 +7,7 @@ For an interview, a screen recording, or showing someone what this does. Two ver
 - **[Full answer mode](#full-answer-mode-after-the-api-key)** — the same route once
   `ANTHROPIC_API_KEY` is set, where the written answer and the citation chips appear.
 - **[The 10-second GIF](#the-10-second-gif)** — what to record for the top of the README.
+- **[Demo day](#demo-day)** — the checklist for showing it live from this laptop: before class, the demo, and the fallbacks.
 
 Every clause id below was observed, not predicted: each question was run through
 `/api/search` at its own point, and the ones whose top results were wrong were cut rather
@@ -15,6 +16,10 @@ than written up. What was cut and why is in [Questions that did not make it](#qu
 ---
 
 ## Before you start
+
+> **Showing it live in front of people?** Use the one-window mode in [Demo day](#demo-day) instead of the
+> two-window development setup below: one command, no Node, and a checker that tells you what is wrong
+> before the audience does.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
@@ -324,3 +329,106 @@ reranker off, except beats 3, 3b and 5, which were re-run on **20 October** afte
 scoped query expansion to the four topics that have a policy section. If the pipeline is rebuilt, re-run the questions before trusting the clause
 ids — `reports/README.md` explains why a chunk count dates a report. **The corpus is now 653
 chunks** (D-105), so every rank and cosine in this file is from before that change.
+
+---
+
+## Demo day
+
+For showing ZoneWise live from this laptop, in one window, with nothing running but Python.
+Do the "before class" part at least an hour early, so a failure is a fix and not an emergency.
+
+### Before class
+
+**1. Do not change anything on the day.** No `git pull`, no `uv sync`, no rebuild, no edits.
+The system was frozen for the evaluation for a reason (see [PROJECT_STATUS.md](PROJECT_STATUS.md)); a demo is
+the worst time to find out what a change does.
+
+**2. Make room.** Plug the laptop in, set it never to sleep, turn notifications off, and close what you do not
+need: browsers with many tabs, Docker Desktop, extra editor windows. This is not decoration. On this laptop the
+system drive `C:` was once down to **70 MB free** and memory was tight enough that loading the embedding model
+failed with `bad allocation` (the app then starts in a degraded state and answers nothing). The preflight below
+measures both.
+
+**3. Get on the network early, with a backup.** The basemap tiles come from OpenStreetMap and the written answers
+come from Groq, so even search-only mode wants the internet for the map background. Join the room's Wi-Fi in
+advance and keep a phone hotspot ready.
+
+**4. Run the preflight.**
+
+```powershell
+uv run python scripts/preflight.py             # checks everything, plus one tiny Groq request (about a dozen tokens)
+uv run python scripts/preflight.py --no-llm    # the same without the network request
+```
+
+It prints `PASS`, `WARN`, `FAIL` or `SKIP` per check, and the exact fix command under every failure. It checks:
+`.env` exists; the Groq key has the right shape (it is never printed); the search index exists and the chunk file,
+keyword index and vector index agree (653 chunks); the DDA map layers; the Delhi Metro gazetteer; `web/dist` is
+built; port 8000 is free; free disk space and free memory; and that Groq answers a ping. It must say
+`READY for the demo.`. A `WARN` is a caveat, not a stop: a missing gazetteer only slows place-name lookups, and
+tight memory or disk is a reason to close programs first. If `web/dist` is missing, build it once:
+`cd web; npm ci; npm run build; cd ..`.
+
+**5. Start the server, the one-window way.**
+
+```powershell
+uv run python scripts/serve.py
+```
+
+Wait for `Application startup complete`. The banner must say `answers: enabled (groq/openai/gpt-oss-120b)`. This is
+a plain Python process serving the built app and the API from one port; it does not start or need Node. Open
+**http://localhost:8000**, hard-refresh once (Ctrl+F5) and confirm the map background and the zone overlays load.
+`http://localhost:8000/api/health` should say `status: ok` and `chunks: 653`.
+
+**6. Ask exactly one warm-up question.** Click **P_TOD** (28.6328, 77.2197) and ask *How much of my plot can I
+build on?* Check that a written answer appears with citation chips, and click one to open the clause drawer. This
+loads everything that loads lazily, so the first question in front of the class is not the slow one. It is the only
+question that should spend Groq tokens before class.
+
+**7. Do not spend Groq's daily allowance beforehand.** A map answer costs about **4,200 tokens** and an agent
+answer about **8,600** (measured in the v3 run, D-117), against a free-tier allowance of 200,000 tokens a day and
+8,000 a minute; the console at https://console.groq.com/settings/limits shows your account's exact limits. A full run of the beats is at most about 25,000 tokens (six answers at 4,200; the outside-Delhi beat is refused before any
+model call), so one warm-up plus one full run is under a sixth of a day, and a long rehearsal is not free. **Rehearse in search-only mode instead, which costs nothing.** Start the
+server with the key blanked for that one session (this overrides `.env` and changes no file), and restart it
+normally before class:
+
+```powershell
+$env:GROQ_API_KEY = "off"
+uv run python scripts/serve.py          # banner says: answers: DISABLED ... search-only
+# afterwards: close that window, open a new one, and start serve.py without the variable
+```
+
+**8. Take screenshots the day before, with the server running.** One per beat: the zone chips with the results,
+a written answer with citation chips, the clause drawer, the Ridge abstention, outside Delhi. Keep them in a
+folder you can open without the app (they are not in the repository, because none have been captured yet). They
+are the last fallback below.
+
+### The demo itself
+
+Follow the script above; nothing about it changes on demo day. In full-answer mode that is **beats 1 to 6** with the
+extra beat for *What is my property tax?* from [Full answer mode](#full-answer-mode-after-the-api-key).
+
+Three practical rules for the room:
+
+- **Click first, then ask.** The zone chips appear before the question is asked, so they are the first thing to
+  talk about while the answer loads.
+- **Leave a gap between written answers.** Groq's free tier meters tokens per minute, so a second answer
+  straight after the first can take much longer than the first. Narrate the clause list while you wait, or move
+  to the next beat's map click and come back.
+- **Leave `ZONEWISE_DEV` unset.** The Verify tab and the `/api/dev/eval/` endpoints are for question checking and
+  should not appear in front of an audience.
+
+### If something goes wrong in the room
+
+| What you see | What it means | What to do |
+| --- | --- | --- |
+| Groq is slow, or the answer takes a minute | The free tier's per-minute token bucket is low | Keep talking over the clause list; it refills within a minute. Do not re-ask: that spends more tokens |
+| `503` on a question, a banner saying answers are off, or a **429** from Groq | The key is missing or rejected, or the daily or per-minute limit is spent | **Carry on in search-only mode.** The app returns the retrieved clauses with the 503, which is the retrieval half of the system and is the demo's real substance. Say so: "the answer layer reads exactly these clauses". `uv run python -m app.llm` in another window names the cause |
+| The map shows no background | No internet for the OpenStreetMap tiles | Switch to the phone hotspot; the overlays and results still work without tiles |
+| The page is blank or the app is missing at `:8000` | `web/dist` is not built | `cd web; npm ci; npm run build; cd ..`, then reload |
+| `/api/health` says `degraded`, or the server stops with `bad allocation` or `MemoryError` | Not enough free memory (or space on `C:`) to load the model | Close other programs, free space on `C:`, restart the server |
+| `address already in use` on start | An earlier server is still running | `uv run python scripts/serve.py --port 8001` and open `:8001`, or stop the old one (`Get-NetTCPConnection -LocalPort 8000`, then `Stop-Process -Id <OwningProcess>`) |
+| Nothing works and there is no time | | Open the screenshots from step 8 and walk through them: one idea per screenshot |
+
+If a single answer is wrong or odd, that is useful rather than fatal: the
+[known limitations in the README](../README.md#known-limitations-of-the-answers) list exactly such cases, and
+naming one yourself, before someone else finds it, is a better look than hoping it does not come up.

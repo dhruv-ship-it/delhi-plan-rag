@@ -248,3 +248,38 @@ had **about 70 MB free** of 200 GB, and Windows was low on memory (about 1 GB ph
 under 1 GB of commit headroom at worst). That made 28 tests fail with ONNX `bad allocation`
 during one run; the same code passed 662 tests once memory eased. This is a demo-day risk
 (Task 6 adds both checks to `preflight.py`).
+
+### Task 6: demo-day tooling
+
+Decision record: D-120.
+
+**6a. `scripts/preflight.py`** (logic in `app/preflight.py`, 30 tests in
+`tests/test_preflight.py`, none touching the network or a key). Eleven checks, PASS / FAIL /
+WARN / SKIP, the fix command under every failure, exit 1 only on FAIL; `--no-llm` skips the
+one Groq request. Run on this machine with `--no-llm`: `READY for the demo`, 8 PASS,
+2 WARN (free space on `C:` 1.9 GB; free memory about 1.5 GB), 1 SKIP. The key is never
+printed (only "a key in the right format is set") and error text is scrubbed of it (tested).
+The Groq ping itself was **not** run here; it is run once, in Task 8.
+
+**6b. Single-window mode confirmed.** `serve.py` started with the built app: `/api/health`
+returned `status: ok, chunks: 653, layers: 7`; `GET /` returned 200 with the app's root
+element; the JS bundle and CSS were served (323,068 bytes of JS) from the same port. The
+server's only child processes were `conhost.exe` and `python.exe`: no Node process.
+(Removing Node from `PATH` could not be demonstrated: PowerShell kept resolving `node` after
+its directory was removed, so the claim rests on there being no Node process and on `serve.py`
+containing no call to it.)
+
+**6c. `docs/DEMO.md` "Demo day" section** added (and linked from the top of the file and from
+"Before you start"): before class (do not change anything; make room; network and a hotspot;
+preflight; start `serve.py`; exactly one warm-up question; do not spend Groq's daily tokens;
+screenshots), the demo itself, and a table of fallbacks (search-only mode when Groq fails or
+rate-limits, no tiles, no build, out of memory, port in use, screenshots). Token figures are
+the measured ones from D-117 (about 4,200 per map answer, 8,600 per agent answer). Rehearsing
+in search-only mode costs nothing and was verified: `GROQ_API_KEY=off` in the environment
+overrides `.env` (`llm_available` turns False) without editing any file.
+
+**Not done, needs Dhruv:** the screenshots the fallback relies on. No browser capture was
+possible here and none exist in the repository.
+
+**Host conditions this section is written around:** see the end of 5d (`C:` nearly full,
+memory pressure that failed 28 tests in one run).

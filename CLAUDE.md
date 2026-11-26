@@ -49,10 +49,10 @@ The developer is learning AI engineering. Architecture decisions are made by the
 ## Repo layout
 - app/        Python package: config, llm, extract, cleaning, chunking, tagging,
               indexing, retrieval, rerank, location, spatial, geocode, answer, agent,
-              api, audit, dev_eval, data_bootstrap, download
+              api, audit, dev_eval, data_bootstrap, download, preflight
 - scripts/    numbered pipeline scripts, run in order (00_ .. 09_), plus build_chapter_map,
-              download_sources, build_gazetteer, search, show_chunk, show_page, serve,
-              tune_abstention, summarize_logs, remap_eval_ids, live_run,
+              download_sources, preflight, build_gazetteer, search, show_chunk, show_page,
+              serve, tune_abstention, summarize_logs, remap_eval_ids, live_run,
               make_data_bundle, and the Windows helpers rebuild_all.ps1, dev.ps1,
               check.ps1
 - scripts/analysis/  one-off analysis and diagnosis scripts that are not part of the

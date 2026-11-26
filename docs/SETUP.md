@@ -168,6 +168,15 @@ generated API documentation.
 Click a point on the map, then ask a question such as *How much of my plot can I build on?*
 [docs/DEMO.md](DEMO.md) has a three-minute script with the points to click.
 
+To check that everything is in place (files, key, index, layers, port, free disk and
+memory) in one go, and get the exact fix command for anything that is not:
+
+```powershell
+uv run python scripts/preflight.py --no-llm     # no network; drop --no-llm to also send one tiny Groq request
+```
+
+[docs/DEMO.md](DEMO.md#demo-day) has the full checklist for showing it live.
+
 To check the Groq key on its own, before relying on it:
 
 ```powershell
